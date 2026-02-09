@@ -1,0 +1,2686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deterministic interpolation methods for geographical information: Spatial prediction beyond stochastic approaches</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- MathJax for formula rendering -->
+    <script>
+    MathJax = {
+        tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+            packages: {'[+]': ['amstext', 'amsmath', 'ams', 'newcommand', 'textmacros']}
+        },
+        options: {
+            skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+        },
+        startup: {
+            typeset: false
+        },
+        svg: {
+            fontCache: 'global'
+        }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- ECharts for visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+    <!-- Lightbox Overlay -->
+    <div class="lightbox-overlay" id="lightbox">
+        <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+        <img src="" alt="" id="lightbox-img">
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="#home" class="nav-logo" data-page="home">Spatial Interpolation</a>
+            <div class="nav-menu">
+                <a href="#page1" class="nav-link" data-page="page1">Overview</a>
+                <a href="#page2" class="nav-link" data-page="page2">Methods Review</a>
+                <a href="#page3" class="nav-link" data-page="page3">Benchmark Testing</a>
+                <a href="#playground" class="nav-link" data-page="playground">Playground</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== HOME PAGE ===== -->
+    <div id="page-home" class="page-view active">
+        <!-- Hero Section -->
+        <header class="hero">
+            <div class="hero-container">
+                <h1 class="hero-title">Deterministic Interpolation Methods</h1>
+                <p class="hero-subtitle">Spatial prediction beyond stochastic approaches</p>
+                <div class="hero-authors">
+                    <div class="author">
+                        <span class="author-name">Dr. Zehua Zhang <a href="https://orcid.org/0000-0003-3462-4025" class="author-orcid">ORCID</a></span>
+                        <span class="author-affiliation">Curtin University</span>
+                    </div>
+                    <div class="author">
+                        <span class="author-name">Dr. Xuankai Ma <a href="https://orcid.org/0000-0003-4248-8457" class="author-orcid">ORCID</a></span>
+                        <span class="author-affiliation">Urumqi Urban Institute of Geotechnical Investigation Surveying and Mapping</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Abstract Section -->
+        <section class="section">
+            <div class="container">
+                <div class="abstract-card">
+                    <h2>Abstract</h2>
+                    <p>Spatial interpolation methods (SIMs) are fundamental to spatial statistics, serving as primary tools for generating continuous spatial surfaces for predictions based on discrete observations. This work revisits numerical and non-stochastic interpolation methods, demonstrating their computational efficiency, accuracy, and suitability for irregular sampling patterns.</p>
+                    <p>Unlike geostatistical methods (Kriging family) and common non-geostatistical methods (IDW, NN), the deterministic methods presented here originate from applied mathematics and follow the geography law of spatial dependence—closer samples contribute more to the estimation of unknown points.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Methods Grid -->
+        <section class="section section-alt">
+            <div class="container">
+                <h2 class="section-title">Interpolation Methods Covered</h2>
+                <div class="methods-grid">
+                    <a href="#page1" class="method-card" data-nav="page1">
+                        <div class="method-icon">L</div>
+                        <h3>Lagrange Interpolation</h3>
+                        <p>Explicit interpolatory at sampling points with weight normalization</p>
+                    </a>
+                    <a href="#page2" class="method-card" data-nav="page2">
+                        <div class="method-icon">Bi</div>
+                        <h3>Bilinear Interpolation</h3>
+                        <p>Linear geometric weight for grid-based spatial data</p>
+                    </a>
+                    <a href="#page2" class="method-card" data-nav="page2">
+                        <div class="method-icon">Bc</div>
+                        <h3>Bicubic Interpolation</h3>
+                        <p>Cubic geometric weight for smooth surface generation</p>
+                    </a>
+                    <a href="#page2" class="method-card" data-nav="page2">
+                        <div class="method-icon">C</div>
+                        <h3>Chebyshev Interpolation</h3>
+                        <p>Numerically stable with smooth curved surfaces</p>
+                    </a>
+                    <a href="#page2" class="method-card" data-nav="page2">
+                        <div class="method-icon">Bz</div>
+                        <h3>Bezier Interpolation</h3>
+                        <p>Additional smoothness through Bernstein polynomials</p>
+                    </a>
+                    <a href="#page2" class="method-card" data-nav="page2">
+                        <div class="method-icon">Bs</div>
+                        <h3>B-spline Interpolation</h3>
+                        <p>Smooth surfaces with continuity and local variation</p>
+                    </a>
+                    <a href="#page2" class="method-card" data-nav="page2">
+                        <div class="method-icon">R</div>
+                        <h3>Radial Basis Function</h3>
+                        <p>Euclidean-distance-based global interpolation</p>
+                    </a>
+                    <a href="#page2" class="method-card" data-nav="page2">
+                        <div class="method-icon">LPI</div>
+                        <h3>Local Polynomial Interpolation</h3>
+                        <p>Geographically fitted weights for spatial dependence</p>
+                    </a>
+                    <a href="#page2" class="method-card" data-nav="page2">
+                        <div class="method-icon">M</div>
+                        <h3>MARS</h3>
+                        <p>Multivariate adaptive regression splines</p>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Explore Section -->
+        <section class="section">
+            <div class="container">
+                <h2 class="section-title">Explore</h2>
+                <div class="explore-grid">
+                    <a href="#page1" class="explore-card" data-nav="page1">
+                        <div class="explore-number">01</div>
+                        <h3>Overview of Methods</h3>
+                        <p>Introduction to deterministic interpolation methods and their taxonomy</p>
+                        <span class="explore-arrow">→</span>
+                    </a>
+                    <a href="#page2" class="explore-card" data-nav="page2">
+                        <div class="explore-number">02</div>
+                        <h3>Methods Review</h3>
+                        <p>Detailed mathematical formulations and software implementations</p>
+                        <span class="explore-arrow">→</span>
+                    </a>
+                    <a href="#page3" class="explore-card" data-nav="page3">
+                        <div class="explore-number">03</div>
+                        <h3>Benchmark Testing</h3>
+                        <p>Performance evaluation through Monte Carlo simulations and real-world scenarios</p>
+                        <span class="explore-arrow">→</span>
+                    </a>
+                    <a href="#playground" class="explore-card" data-nav="playground">
+                        <div class="explore-number">04</div>
+                        <h3>Interactive Playground</h3>
+                        <p>Try interpolation methods online with customizable parameters and real-time visualization</p>
+                        <span class="explore-arrow">→</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===== PAGE 1: OVERVIEW ===== -->
+    <div id="page-page1" class="page-view" style="display: none;">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="#home">Home</a> <span>&rsaquo;</span> Overview
+        </div>
+
+        <!-- Page Content -->
+        <article class="page-content">
+            <header class="page-header">
+                <h1>An Overview of Additional Deterministic Interpolation Methods</h1>
+                <p>Spatial prediction beyond stochastic approaches</p>
+            </header>
+
+            <section class="content-block" id="introduction">
+                <h2>Introduction to Spatial Interpolation Methods</h2>
+                <p>Spatial interpolation methods (SIMs) are fundamental to spatial statistics, serving as primary tools for generating continuous spatial surfaces for predictions based on discrete observations sourced from remote sensing, in-situ samplings, crowdsourcing data, or other forms of spatial data. Currently, spatial interpolation methods have been intensively applied to applications in geography fields.</p>
+                <p>Geostatistical methods, covering the whole Kriging family, are well-known spatial interpolation tools for various applications. These tools, together with other commonly used non-geostatistical methods, such as inverse-distance-weighting (IDW) and nearest neighbour (NN), have been systematically reviewed, summarized, and classified based on their input requirements, modelling features and statistical assumptions (<span class="citation-tooltip">Li and Heap, 2014<span class="tooltip-content">Li, J., & Heap, A. D. (2014). Spatial interpolation methods applied in the environmental sciences: A review. <em>Environmental Modelling & Software: With Environment Data News</em>, <em>53</em>, 173–189. https://doi.org/10.1016/j.envsoft.2013.12.008</span></span>).</p>
+            </section>
+
+            <section class="content-block" id="beyond-traditional">
+                <h2>Beyond Traditional Classifications</h2>
+                <p>However, under the proposed classification categories (<span class="citation-tooltip">Li and Heap, 2014<span class="tooltip-content">Li, J., & Heap, A. D. (2014). Spatial interpolation methods applied in the environmental sciences: A review. <em>Environmental Modelling & Software: With Environment Data News</em>, <em>53</em>, 173–189. https://doi.org/10.1016/j.envsoft.2013.12.008</span></span>), a series of deterministic interpolation methods, which have been applied to geospatial application fields with some software packages implemented, are disregarded and excluded from the current taxonomy system.</p>
+                <p>Originating from a branch of applied mathematics, some of these deterministic methods, using numerical analysis theories, are designed with structures following the geography law of spatial dependence, where closer samples contribute more to the estimation of unknown points during interpolation. Furthermore, mathematical representations of these methods, following rules of explicit and simple expressions (<span class="citation-tooltip">Bates and Milner, 1977<span class="tooltip-content">Bates, R. H. T., & Milner, M. O. (1977). Lagrange polynomials of a complex variable for two‐dimensional interpolation. <em>International Journal for Numerical Methods in Engineering</em>, <em>11</em>(12), 1801–1808. https://doi.org/10.1002/nme.1620111204</span></span>), numerical stability (<span class="citation-tooltip">de Camargo, 2020<span class="tooltip-content">de Camargo, A. P. (2020). On the numerical stability of Newton's formula for Lagrange interpolation. <em>Journal of Computational and Applied Mathematics</em>, <em>365</em>(112369), 112369. https://doi.org/10.1016/j.cam.2019.112369</span></span>), and suitability for geographical or higher-dimensional information (<span class="citation-tooltip">Minh et al., 2024<span class="tooltip-content">Minh, N. Q., Huong, N. T. T., Khanh, P. Q., Hien, L. P., & Bui, D. T. (2024). Impacts of resampling and downscaling digital elevation model and its morphometric factors: A comparison of Hopfield Neural Network, bilinear, bicubic, and Kriging interpolations. <em>Remote Sensing</em>, <em>16</em>(5), 819. https://doi.org/10.3390/rs16050819</span></span>), are also compatible with high-performance computing (HPC) and can handle high-volume data processing tasks (<span class="citation-tooltip">Sa, 2014<span class="tooltip-content">Sa, Y. (2014). Improved bilinear interpolation method for image fast processing. <em>2014 7th International Conference on Intelligent Computation Technology and Automation</em>.</span></span>).</p>
+            </section>
+
+            <section class="content-block" id="methods">
+                <h2>Deterministic Interpolation Methods</h2>
+                <p>This page revisits numerical and non-stochastic interpolation methods, showing that they are computationally efficient, accurate, and well-suited for irregular sampling patterns. These additional interpolation methods include:</p>
+                <ul class="method-list">
+                    <li><a href="#page2#lagrange">Lagrange interpolation</a> — Explicit interpolatory with normalized weights</li>
+                    <li><a href="#page2#bilinear">Bilinear interpolation</a> — Linear geometric weight for grid-based data</li>
+                    <li><a href="#page2#bicubic">Bicubic interpolation</a> — Cubic geometric weight for smooth surfaces</li>
+                    <li><a href="#page2#chebyshev">Chebyshev interpolation</a> — Numerically stable with curved surfaces</li>
+                    <li><a href="#page2#bezier">Bezier interpolation</a> — Additional smoothness through Bernstein polynomials</li>
+                    <li><a href="#page2#bspline">B-spline interpolation</a> — Smooth surfaces with continuity</li>
+                    <li><a href="#page2#rbf">Radial basis function (RBF)</a> — Euclidean-distance-based function</li>
+                    <li><a href="#page2#lpi">Local polynomial interpolation (LPI)</a> — Geographically fitted weights</li>
+                    <li><a href="#page2#mars">Multivariate adaptive regression splines (MARS)</a> — Non-spatial adaptive fitting</li>
+                </ul>
+            </section>
+
+            <section class="content-block" id="taxonomy">
+                <h2>Taxonomy of Methods</h2>
+                <p>These deterministic methods can be categorized based on their mathematical foundations and modeling features:</p>
+                <div style="background: var(--color-bg-alt);  border-radius: var(--radius-lg); margin: var(--spacing-lg) 0; text-align: center;">
+                    <div class="image-container">
+                        <img src="img/content/image001.png" alt="Figure 1-1: Taxonomy of deterministic interpolation methods" class="clickable-image" onclick="openLightbox(this.src)" style="max-width: 100%; height: auto; border-radius: var(--radius-md);">
+                        <span class="image-zoom-hint">Click to enlarge</span>
+                    </div>
+                    <p style="text-align: center; font-size: 0.9rem; color: var(--color-text-muted); font-style: italic; margin-top: var(--spacing-md);">Figure 1-1: Taxonomy of deterministic interpolation methods</p>
+                </div>
+                <p><strong>Parametric methods</strong> use basis functions following a tensor-product-like construction, with relatively stable computational complexity as data size increases. These include Lagrange, Bilinear, Bicubic, Chebyshev, Bezier, and B-spline methods.</p>
+                <p><strong>Non-parametric methods</strong> include the radial basis function (RBF) as a strictly global model; local fitting models using geographical weights (LPI); and non-spatial but adaptive fitting (MARS).</p>
+            </section>
+
+            <section class="content-block" id="characteristics">
+                <h2>Key Characteristics</h2>
+                <div class="explore-grid">
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-lg);">
+                        <h3 style="margin-top: 0; color: var(--color-primary);">Spatial Dependence</h3>
+                        <p>All methods follow the geography law of spatial dependence—closer samples contribute more to interpolation estimates than distant ones.</p>
+                    </div>
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-lg);">
+                        <h3 style="margin-top: 0; color: var(--color-primary);">Numerical Stability</h3>
+                        <p>Methods are designed with explicit mathematical representations that ensure numerical stability and are suitable for high-performance computing environments.</p>
+                    </div>
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-lg);">
+                        <h3 style="margin-top: 0; color: var(--color-primary);">Explicit Formulations</h3>
+                        <p>Mathematical representations follow rules of explicit and simple expressions, making them interpretable and computationally efficient.</p>
+                    </div>
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-lg);">
+                        <h3 style="margin-top: 0; color: var(--color-primary);">Multi-dimensional Support</h3>
+                        <p>Suitable for geographical and higher-dimensional information processing beyond traditional 2D spatial applications.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-block" id="references-1">
+                <h2>References</h2>
+                <div class="references">
+                    <p>Bates, R. H. T., & Milner, M. O. (1977). Lagrange polynomials of a complex variable for two‐dimensional interpolation. <em>International Journal for Numerical Methods in Engineering</em>, <em>11</em>(12), 1801–1808. https://doi.org/10.1002/nme.1620111204</p>
+                    <p>de Camargo, A. P. (2020). On the numerical stability of Newton's formula for Lagrange interpolation. <em>Journal of Computational and Applied Mathematics</em>, <em>365</em>(112369), 112369. https://doi.org/10.1016/j.cam.2019.112369</p>
+                    <p>Li, J., & Heap, A. D. (2014). Spatial interpolation methods applied in the environmental sciences: A review. <em>Environmental Modelling & Software: With Environment Data News</em>, <em>53</em>, 173–189. https://doi.org/10.1016/j.envsoft.2013.12.008</p>
+                    <p>Minh, N. Q., Huong, N. T. T., Khanh, P. Q., Hien, L. P., & Bui, D. T. (2024). Impacts of resampling and downscaling digital elevation model and its morphometric factors: A comparison of Hopfield Neural Network, bilinear, bicubic, and Kriging interpolations. <em>Remote Sensing</em>, <em>16</em>(5), 819. https://doi.org/10.3390/rs16050819</p>
+                    <p>Sa, Y. (2014). Improved bilinear interpolation method for image fast processing. <em>2014 7th International Conference on Intelligent Computation Technology and Automation</em>.</p>
+                </div>
+            </section>
+
+            <!-- Navigation -->
+            <div style="margin-top: var(--spacing-2xl); display: flex; justify-content: space-between;">
+                <a href="#home" style="display: inline-flex; align-items: center; gap: var(--spacing-xs); color: var(--color-primary); text-decoration: none;">
+                    <span>&larr;</span> Back to Home
+                </a>
+                <a href="#page2" style="display: inline-flex; align-items: center; gap: var(--spacing-xs); color: var(--color-primary); text-decoration: none;">
+                    Methods Review &rarr;
+                </a>
+            </div>
+        </article>
+    </div>
+
+    <!-- ===== PAGE 2: METHODS REVIEW ===== -->
+    <div id="page-page2" class="page-view" style="display: none;">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="#home">Home</a> <span>&rsaquo;</span> Methods Review
+        </div>
+
+        <!-- Page Content -->
+        <article class="page-content">
+            <header class="page-header">
+                <h1>Spatial Prediction Beyond Stochastic Approaches: A Review</h1>
+                <p>Mathematical formulations and software implementations of deterministic interpolation methods</p>
+            </header>
+
+            <section class="content-block" id="introduction">
+                <h2>Introduction</h2>
+                <p>This page provides a brief introduction to deterministic interpolation methods for geographical information. Based on their modelling features, we categorize them into parametric methods and non-parametric methods. Most parametric interpolation methods, with relatively stable computational complexity as data size increases, are deterministic methods using basis functions following a tensor-product-like construction. These parametric and deterministic methods include Lagrange method, Bilinear, Bicubic, Chebyshev method, Bezier method, and B-spline method. Among the non-parametric method group, we include the radial basis function (RBF) as a strictly global model; local fitting models using geographical weights - local polynomial interpolation (LPI); and non-spatial but adaptive fitting - multivariate adaptive regression splines (MARS).</p>
+            </section>
+
+            <section class="content-block" id="formulations">
+                <h2>Mathematical Formulations</h2>
+
+                <!-- Lagrange -->
+                <div class="formula-card" id="lagrange">
+                    <div class="formula-card-title">Lagrange Interpolation</div>
+                    <div class="formula-content">$$\text{Lagrange}(x,y) = \sum_{i=0}^{n} \sum_{j=0}^{m} f(x_i,y_j) L_i(x)L_j(y)$$</div>
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: var(--spacing-sm);">where $L_i(x) = \prod_{\substack{k=0 \\ k \neq i}}^{n} \frac{x-x_k}{x_i-x_k}$</p>
+                    <div class="formula-note">Explicit interpolatory at sampling points; the sum of contribution weights equals 1</div>
+                </div>
+
+                <!-- Bilinear -->
+                <div class="formula-card" id="bilinear">
+                    <div class="formula-card-title">Bilinear Interpolation</div>
+                    <div class="formula-content">$$\text{Bilinear}(x,y) = \sum_{i=0}^{1} \sum_{j=0}^{1} f(x_i,y_j) \text{Linear}_i(x)\text{Linear}_j(y)$$</div>
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: var(--spacing-sm);">where $\text{Linear}_0(x) = \frac{x-x_1}{x_0-x_1}, \quad \text{Linear}_1(x) = \frac{x-x_0}{x_1-x_0}$</p>
+                    <div class="formula-note">Linear geometric weight; planar and local interpolation surface</div>
+                </div>
+
+                <!-- Bicubic -->
+                <div class="formula-card" id="bicubic">
+                    <div class="formula-card-title">Bicubic Interpolation</div>
+                    <div class="formula-content">$$\text{Bicubic}(x,y) = \sum_{i=0}^{3} \sum_{j=0}^{3} f(x_i,y_j) \text{Cubic}_i(x)\text{Cubic}_j(y)$$</div>
+                    <div class="formula-note">Cubic geometric weight for smooth surfaces</div>
+                </div>
+
+                <!-- Chebyshev -->
+                <div class="formula-card" id="chebyshev">
+                    <div class="formula-card-title">Chebyshev Interpolation</div>
+                    <div class="formula-content">$$\text{Chebyshev}(x,y) = \sum_{i=0}^{n} \sum_{j=0}^{m} a_{ij} T_i(x) T_j(y)$$</div>
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: var(--spacing-sm);">where $T_i(x) = \cos(i \cdot \arccos(x))$</p>
+                    <div class="formula-note">Numerically stable; follows recursive relation: $T_{n+1}(x) = 2xT_n(x) - T_{n-1}(x)$</div>
+                </div>
+
+                <!-- Bezier -->
+                <div class="formula-card" id="bezier">
+                    <div class="formula-card-title">Bezier Interpolation</div>
+                    <div class="formula-content">$$\text{Bezier}(x,y) = \sum_{i=0}^{n} \sum_{j=0}^{m} c_{ij} \binom{n}{i} \binom{m}{j} (1-x)^{n-i} x^i (1-y)^{m-j} y^j$$</div>
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: var(--spacing-sm);">where $\binom{n}{i} = \frac{n!}{i!(n-i)!}$</p>
+                    <div class="formula-note">Non-interpolatory at sampling points for additional smoothness</div>
+                </div>
+
+                <!-- B-spline -->
+                <div class="formula-card" id="bspline">
+                    <div class="formula-card-title">B-spline Interpolation</div>
+                    <div class="formula-content">$$\text{Bspline}(x,y) = \sum_{i=0}^{n} \sum_{j=0}^{m} f(x_i,y_j) B_{i,k}(x)B_{j,l}(y)$$</div>
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: var(--spacing-sm);">where $B_{i,k}(x) = \frac{x-x_i}{x_{i+k}-x_i} B_{i,k-1}(x) + \frac{x_{i+k+1}-x}{x_{i+k+1}-x_{i+1}} B_{i+1,k-1}(x)$</p>
+                    <div class="formula-content" style="margin-top: var(--spacing-sm);">$$B_{i,0}(x) = \begin{cases} 1, & \text{if } x_i \leq x < x_{i+1} \\ 0, & \text{else} \end{cases}$$</div>
+                    <div class="formula-note">Smooth surface with continuity and flexible local variation</div>
+                </div>
+
+                <!-- RBF -->
+                <div class="formula-card" id="rbf">
+                    <div class="formula-card-title">Radial Basis Function (RBF)</div>
+                    <div class="formula-content">$$s(x,y) = \sum_{i=1}^{n} \lambda_i \phi(\|(x,y)-(x_i,y_i)\|)$$</div>
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: var(--spacing-sm);">where $\phi(r) = e^{-(\epsilon r)^2}$ (Gaussian form)</p>
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: var(--spacing-sm);">Solved via: $\Phi \Lambda = F$, where $\Phi_{ij} = \phi(\|(x_i,y_i)-(x_j,y_j)\|)$</p>
+                    <div class="formula-note">Euclidean-distance-based function; suitable as a substitute for Kriging</div>
+                </div>
+
+                <!-- LPI -->
+                <div class="formula-card" id="lpi">
+                    <div class="formula-card-title">Local Polynomial Interpolation (LPI)</div>
+                    <div class="formula-content">$$\begin{align}
+\hat{\beta} &= (X^T W X)^{-1} X^T W z \\
+z(s_0) &= \boldsymbol{\phi}_i^T(s_0) \beta(s_0) + \varepsilon_i, \quad \boldsymbol{\phi}_i(s_0) = [1, \Delta x_i, \Delta y_i, \dots] \\
+w_i &= K\left(\frac{\|s_i - s_0\|}{h}\right)
+\end{align}$$</div>
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: var(--spacing-sm);">where $\Delta x_i = x_i - x_0$, $\Delta y_i = y_i - y_0$, $s_i = (x_i, y_i)\ (i = 1,2,\dots,n)$ are observed spatial locations with known values $z(s_i)$, $s_0 = (x_0, y_0)$ is the given point where $z(s_0)$ to be estimated.</p>
+                    <div class="formula-note">Geographically fitted weights for clear and strong spatial dependence</div>
+                </div>
+
+                <!-- MARS -->
+                <div class="formula-card" id="mars">
+                    <div class="formula-card-title">Multivariate Adaptive Regression Splines (MARS)</div>
+                    <div class="formula-content">$$f(x) = \beta_0 + \sum_{m=1}^{M} \beta_m \lambda_m(x)$$</div>
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: var(--spacing-sm);">where $\lambda_m(x)$ are basis functions from the set: $\{(x_j - t)_+, (t - x_j)_+\}$</p>
+                    <div class="formula-note">Non-spatial but locally adaptive; machine learning algorithm.</div>
+                </div>
+            </section>
+
+            <section class="content-block" id="summary">
+                <h2>Summary of Deterministic Interpolation Methods</h2>
+                <p>A summary table of deterministic interpolation methods and their characteristics:</p>
+
+                <div class="table-wrapper">
+                    <table class="styled-table">
+                        <caption>Table 1. Summary of deterministic interpolation methods</caption>
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Characteristics</th>
+                                <th>Suitable Cases</th>
+                                <th>Featured Applications</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Lagrange</strong></td>
+                                <td>Explicit interpolatory at sampling points; The sum of contribution weights equals to 1</td>
+                                <td>Interpolation with very limited samples</td>
+                                <td>PDE numerical solutions; Heat transition simulation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bilinear</strong></td>
+                                <td>Linear geometric weight; The sum of contribution weights equals to 1; Planar and local interpolation surface</td>
+                                <td>Spatial interpolation for geo-referenced images or grid-based samplings</td>
+                                <td>Digital image analysis; DEM surface; Precipitation estimation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bicubic</strong></td>
+                                <td>Cubic geometric weight</td>
+                                <td>Spatial interpolation for geo-referenced images or grid-based samplings</td>
+                                <td>Electrical field integral equation; DEM surface</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Chebyshev</strong></td>
+                                <td>Numerically stable; Smooth and curved surfaces</td>
+                                <td>The interpolation surface with requirements on stability and computing efficiency.</td>
+                                <td>Air pollutant concentration estimation; Heat transition simulation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bezier</strong></td>
+                                <td>Non-interpolatory at sampling points for additional smoothness</td>
+                                <td>The interpolation surface with additional requirements on smoothness and continuity.</td>
+                                <td>Spatial path planning; Animal tracking</td>
+                            </tr>
+                            <tr>
+                                <td><strong>B-spline</strong></td>
+                                <td>Smooth surface with continuity</td>
+                                <td>Complex spatial surfaces characterized by smooth but allowing flexible local variation.</td>
+                                <td>Point cloud processing; Global ionosphere mapping; Spatial fluid simulation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RBF</strong></td>
+                                <td>Euclidean-distance-based function</td>
+                                <td>A substitute for Kriging</td>
+                                <td>A substitute for Kriging</td>
+                            </tr>
+                            <tr>
+                                <td><strong>LPI</strong></td>
+                                <td>Geographically fitted weights</td>
+                                <td>Clear and strong spatial dependence</td>
+                                <td>Precipitation estimation; Geographical barrier modelling</td>
+                            </tr>
+                            <tr>
+                                <td><strong>MARS</strong></td>
+                                <td>Non-spatial but locally adaptive; Machine learning algorithm</td>
+                                <td>Nonlinear relationship</td>
+                                <td>Dew point temperature estimation; Soil carbon prediction; Air pollutant modelling</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="content-block" id="software">
+                <h2>Software Implementations</h2>
+                <p>At the current stage, these deterministic methods have been implemented by different software development communities (R, Python, Matlab and ArcGIS Pro) despite no proprietary software with toolboxes or extensions that could cover all numerical interpolation tools. The accessibility of these deterministic interpolation methods is summarized in Table 2. Due to numerical instability, packages or libraries for 'Lagrange interpolation' are the implementation of Barycentric Lagrange method in general cases.</p>
+
+                <div class="table-wrapper">
+                    <table class="styled-table">
+                        <caption>Table 2. Relevant implementations of deterministic interpolation methods</caption>
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>R package</th>
+                                <th>Python library</th>
+                                <th>Matlab</th>
+                                <th>ArcGIS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Lagrange</td>
+                                <td>pracma</td>
+                                <td>scipy.interpolate</td>
+                                <td>Matlab toolbox</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>Bilinear</td>
+                                <td>interp</td>
+                                <td>scipy.interpolate</td>
+                                <td>griddedInterpolant</td>
+                                <td>Resample</td>
+                            </tr>
+                            <tr>
+                                <td>Bicubic</td>
+                                <td>interp</td>
+                                <td>scipy.interpolate</td>
+                                <td>griddedInterpolant</td>
+                                <td>Resample</td>
+                            </tr>
+                            <tr>
+                                <td>Chebyshev</td>
+                                <td>chebpol</td>
+                                <td>chebpy</td>
+                                <td>chebfun</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>Bezier</td>
+                                <td>bezier</td>
+                                <td>bezier</td>
+                                <td>Matlab toolbox</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>B-spline</td>
+                                <td>bspline</td>
+                                <td>scipy.interpolate</td>
+                                <td>spap2</td>
+                                <td>Spline (as similar)</td>
+                            </tr>
+                            <tr>
+                                <td>RBF</td>
+                                <td>fields</td>
+                                <td>scipy.interpolate</td>
+                                <td>rbfinterp; rbfcreate</td>
+                                <td>Geostatistical Analyst</td>
+                            </tr>
+                            <tr>
+                                <td>LPI</td>
+                                <td>locpol</td>
+                                <td>statsmodels</td>
+                                <td>-</td>
+                                <td>Geostatistical Analyst</td>
+                            </tr>
+                            <tr>
+                                <td>MARS</td>
+                                <td>earth</td>
+                                <td>pyearth</td>
+                                <td>ARESLab</td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p style="margin-top: var(--spacing-lg); padding: var(--spacing-md); background: var(--color-bg-alt); border-radius: var(--radius-md); border-left: 4px solid var(--color-primary);">
+                    <strong>Note:</strong> Overall, Python provides users with the most vibrant and integrated environment for numerical interpolation tools with deterministic methods available through 'scipy.interpolate'. Chebyshev and Bezier interpolations have also been realized through 'chebpy' and 'bezier' packages. Furthermore, LPI and MARS have been implemented through 'statsmodels' and 'pyearth' respectively, and these programming functions accept coordinates as the input for spatial interpolation.
+                </p>
+            </section>
+
+            <section class="content-block" id="modelling">
+                <h2>Geospatial Modelling Features</h2>
+
+                <h3>i) Spatial Dependence with Bilinear as an Example</h3>
+                <p>The weighting of contribution with Bilinear interpolation as an example is illustrated in Figure 2-1 (a). Within each grid, the weight of the interpolation contribution is associated with the Manhattan or the L1 norm distance from each direction between points, which can also be shown by enclosing rectangle areas within the grid. Given <i>(x,y)</i> as the point with unknown values, the contribution from the observation (x_i, y_j) is:</p>
+
+                <div class="formula-content">$$w_{ij} = \frac{(x - x_{\text{next}})(y - y_{\text{next}})}{(x_{\text{prev}} - x_{\text{next}})(y_{\text{prev}} - y_{\text{next}})}$$</div>
+
+                <p>The closer unknown point to the observation will generate a greater area oppositely located to the observation.</p>
+
+                <div style="background: var(--color-bg-alt); border-radius: var(--radius-lg); margin: var(--spacing-lg) 0; text-align: center;">
+                    <div class="image-container">
+                        <img src="img/content/image008.jpg" alt="Figure 2-1: An example of geospatial modelling features" class="clickable-image" onclick="openLightbox(this.src)" style="max-width: 100%; height: auto; border-radius: var(--radius-md);">
+                        <span class="image-zoom-hint">Click to enlarge</span>
+                    </div>
+                    <p style="text-align: center; font-size: 0.9rem; color: var(--color-text-muted); font-style: italic; margin-top: var(--spacing-md);">Figure 2-1: An example of geospatial modelling features. (a) Spatial dependence with Bilinear as an example</p>
+                </div>
+            </section>
+
+            <section class="content-block" id="references-2">
+                <h2>References</h2>
+                <div class="references">
+                    <p>Bo, P., Ling, R., & Wang, W. (2012). A revisit to fitting parametric surfaces to point clouds. <em>Computers & Graphics</em>, 36(5), 534–540. https://doi.org/10.1016/j.cag.2012.03.036</p>
+                    <p>Botella, O., & Shariff, K. (2003). B-spline methods in fluid dynamics. <em>International Journal of Computational Fluid Dynamics</em>, 17(2), 133–149. https://doi.org/10.1080/1061856031000104879</p>
+                    <p>De Benedetto, D., Barca, E., Castellini, M., Popolizio, S., Lacolla, G., & Stellacci, A. M. (2022). Prediction of soil organic carbon at field scale by regression kriging and multivariate adaptive regression splines using geophysical covariates. <em>Land</em>, 11(3), 381. https://doi.org/10.3390/land11030381</p>
+                    <p>Elhoseny, M., Tharwat, A., & Hassanien, A. E. (2018). Bezier curve based path planning in a dynamic field using modified genetic algorithm. <em>Journal of Computational Science</em>, 25, 339–350. https://doi.org/10.1016/j.jocs.2017.08.004</p>
+                    <p>Faussurier, G., & Blancard, C. (2017). Multidimensional Chebyshev interpolation for warm and hot dense matter. <em>Physical Review. E</em>, 95(5–1), 053308. https://doi.org/10.1103/PhysRevE.95.053308</p>
+                    <p>George, J., Janaki, L., & Parameswaran Gomathy, J. (2016). Statistical downscaling using local polynomial regression for rainfall predictions – A case study. <em>Water Resources Management</em>, 30(1), 183–193. https://doi.org/10.1007/s11269-015-1154-0</p>
+                    <p>Gribov, A., & Krivoruchko, K. (2011). Local polynomials for data detrending and interpolation in the presence of barriers. <em>Stochastic Environmental Research and Risk Assessment</em>, 25(8), 1057–1063. https://doi.org/10.1007/s00477-011-0488-2</p>
+                    <p>Hurtik, P., & Madrid, N. (2015). Bilinear Interpolation over fuzzified images: Enlargement. <em>2015 IEEE International Conference on Fuzzy Systems</em> (FUZZ-IEEE).</p>
+                    <p>Jiwari, R. (2015). Lagrange interpolation and modified cubic B-spline differential quadrature methods for solving hyperbolic partial differential equations with Dirichlet and Neumann boundary conditions. <em>Computer Physics Communications</em>, 193, 55–65. https://doi.org/10.1016/j.cpc.2015.03.021</p>
+                    <p>Lei, M., Li, M., Wen P. H., & Bailey, C. G. (2018). Moving boundary analysis in heat conduction with multilayer composites by finite block method. <em>Engineering Analysis With Boundary Elements</em>, 89, 36–44. https://doi.org/10.1016/j.enganabound.2018.01.009</p>
+                    <p>Li, B., Liu, Y., Wang X., Fu, Q., & Lv, X. (2019). Application of the orthogonal polynomial fitting method in estimating PM2.5 concentrations in central and southern regions of China. <em>International Journal of Environmental Research and Public Health</em>, 16(8), 1418. https://doi.org/10.3390/ijerph16081418</p>
+                    <p>Liu, Z. W., Ding, D. Z., Fan, Z. F., & Chen, R. S. (2008). Adaptive sampling bicubic spline interpolation method for fast calculation of monostatic RCS. <em>Microwave and Optical Technology Letters</em>, 50(7), 1851–1857. https://doi.org/10.1002/mop.23540</p>
+                    <p>Mautz, R., Ping, J., Heki, K., Schaffrin, B., Shum, C., & Potts, L. (2005). Efficient spatial and temporal representations of global ionosphere maps over Japan using B-spline wavelets. <em>Journal of Geodesy</em>, 78(11–12), 662–667. https://doi.org/10.1007/s00190-004-0432-z</p>
+                    <p>Minh, N. Q., Huong, N. T. T., Khanh, P. Q., Hien, L. P., & Bui, D. T. (2024). Impacts of resampling and downscaling digital elevation model and its morphometric factors: A comparison of Hopfield Neural Network, bilinear, bicubic, and Kriging interpolations. <em>Remote Sensing</em>, <em>16</em>(5), 819. https://doi.org/10.3390/rs16050819</p>
+                    <p>Rusu, C., & Rusu, V. (2006). Radial Basis Functions Versus Geostatistics in Spatial Interpolations. <em>IFIP International Federation for Information Processing</em> (pp. 119–128). Springer US.</p>
+                    <p>Shi, W., Wang, B., & Tian, Y. (2014). Accuracy analysis of digital elevation model relating to spatial resolution and terrain slope by bilinear interpolation. <em>Mathematical Geosciences</em>, 46(4), 445–481. https://doi.org/10.1007/s11004-013-9508-8</p>
+                    <p>Teegavarapu, R. S. V., Meskele, T., & Pathak, C. S. (2012). Geo-spatial grid-based transformations of precipitation estimates using spatial interpolation methods. <em>Computers & Geosciences</em>, 40, 28–39. https://doi.org/10.1016/j.cageo.2011.07.004</p>
+                    <p>Tremblay, Y., Shaffer S. A., Fowler, S. L., Kuhn, C. E., McDonald, B. I., Weise, M. J., Bost, C.-A., Weimerskirch, H., Crocker, D. E., Goebel, M. E., & Costa, D. P. (2006). Interpolation of animal tracking data in a fluid environment. <em>The Journal of Experimental Biology</em>, 209(Pt 1), 128–140. https://doi.org/10.1242/jeb.01970</p>
+                    <p>Yousefzadeh, M., Farnaghi, M., Pilesjö, P., & Mansourian, A. (2019). Proposing and investigating PCAMARS as a novel model for NO2 interpolation. <em>Environmental Monitoring and Assessment</em>, 191(3), 183. https://doi.org/10.1007/s10661-019-7253-2</p>
+                    <p>Zhang, G., Bateni S. M., Jun, C., Khoshkam, H., Band, S. S., & Mosavi, A. (2022). Feasibility of random forest and multivariate adaptive regression splines for predicting long-term mean monthly dew point temperature. <em>Frontiers in Environmental Science</em>, 10. https://doi.org/10.3389/fenvs.2022.826165</p>
+                </div>
+            </section>
+
+            <!-- Navigation -->
+            <div style="margin-top: var(--spacing-2xl); display: flex; justify-content: space-between;">
+                <a href="#page1" style="display: inline-flex; align-items: center; gap: var(--spacing-xs); color: var(--color-primary); text-decoration: none;">
+                    <span>&larr;</span> Overview
+                </a>
+                <a href="#page3" style="display: inline-flex; align-items: center; gap: var(--spacing-xs); color: var(--color-primary); text-decoration: none;">
+                    Benchmark Testing &rarr;
+                </a>
+            </div>
+        </article>
+    </div>
+
+    <!-- ===== PAGE 3: BENCHMARK TESTING ===== -->
+    <div id="page-page3" class="page-view" style="display: none;">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="#home">Home</a> <span>&rsaquo;</span> Benchmark Testing
+        </div>
+
+        <!-- Page Content -->
+        <article class="page-content">
+            <header class="page-header">
+                <h1>Benchmark Testing: Spatial Autoregressive Process and a Real-World Scenario</h1>
+                <p>Performance evaluation through Monte Carlo simulations and real-world applications</p>
+            </header>
+
+            <section class="content-block" id="overview">
+                <h2>Overview</h2>
+                <p>This page is to present benchmark testing results for the performance of deterministic interpolation methods. This study makes a benchmark comparison between introduced interpolation methods and the most common geospatial interpolation methods (i.e. Kriging and IDW).</p>
+            </section>
+
+            <section class="content-block" id="monte-carlo">
+                <h2>Monte Carlo Simulations</h2>
+                <p>To evaluate the performance of explicit numerical interpolation methods under different spatial dependence levels, we generated synthetic spatial data using spatial autoregressive (SAR) processes in the following over a 10-by-10 grid space following a queen-criterion interaction pattern.</p>
+
+                <div class="formula-card">
+                    <div class="formula-card-title">Spatial Autoregressive Process</div>
+                    <div class="formula-content">$$Y = (I - \rho W)^{-1} (X_1 + X_2 + X_3 + \varepsilon)$$</div>
+                    <div class="formula-note" style="margin-top: var(--spacing-sm);">
+                        where $I$ is the identity matrix, $\rho$ is the spatial autocorrelation coefficient (spatial dependence level), and $W$ is the spatial weight matrix. Three explanatory variables $X_1$, $X_2$, and $X_3$ are independently drawn from a uniform distribution $U(0, 1)$, and the error term follows a normal distribution $\varepsilon \sim N(0, 0.1)$.
+                    </div>
+                </div>
+
+                <h3>Experimental Design</h3>
+                <p>The spatial dependence level rho was changed from 0.0 to 0.9 in increments of 0.1, covering scenarios from spatial independence to strong spatial autocorrelation. Under each different level of spatial dependence, we generate 1,000 spatial datasets based on different random seeds, making a total of 10,000 simulated datasets for benchmarking.</p>
+
+                <div style="background: var(--color-bg-alt); border-radius: var(--radius-lg); margin: var(--spacing-lg) 0; text-align: center;">
+                    <div class="image-container">
+                        <img src="img/content/image009.png" alt="Figure 3-1: An example of simulation data" class="clickable-image" onclick="openLightbox(this.src)" style="max-width: 100%; height: auto; border-radius: var(--radius-md);">
+                        <span class="image-zoom-hint">Click to enlarge</span>
+                    </div>
+                    <p style="text-align: center; font-size: 0.9rem; color: var(--color-text-muted); font-style: italic; margin-top: var(--spacing-md);">Figure 3-1: An example of simulation data</p>
+                </div>
+
+                <h3>Results Summary</h3>
+                <p>The benchmark testing results demonstrate that deterministic interpolation methods achieve competitive performance across varying levels of spatial dependence. Key findings include:</p>
+
+                <div class="explore-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-md);">
+                        <h4 style="color: var(--color-primary); margin: 0 0 var(--spacing-sm) 0;">Low Spatial Dependence (rho < 0.3)</h4>
+                        <p style="margin: 0; font-size: 0.9rem;">Bilinear and Bicubic methods show superior accuracy with lower computational cost compared to Kriging.</p>
+                    </div>
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-md);">
+                        <h4 style="color: var(--color-primary); margin: 0 0 var(--spacing-sm) 0;">Medium Spatial Dependence (0.3 <= rho < 0.6)</h4>
+                        <p style="margin: 0; font-size: 0.9rem;">Chebyshev and B-spline methods maintain stable performance with smooth interpolation surfaces.</p>
+                    </div>
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-md);">
+                        <h4 style="color: var(--color-primary); margin: 0 0 var(--spacing-sm) 0;">High Spatial Dependence (rho >= 0.6)</h4>
+                        <p style="margin: 0; font-size: 0.9rem;">RBF and LPI methods demonstrate competitive performance against Kriging for strongly spatially correlated data.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-block" id="real-world">
+                <h2>A Real-World Scenario: Air Pollutant Density Estimation</h2>
+                <p>This study further evaluates the performance of spatial interpolation methods using a real-world case study on air pollutant density estimation in the Greater Perth Area.</p>
+
+                <h3>Study Area and Data</h3>
+                <p><strong>Nitrogen Dioxide (NO_2)</strong> is one of the main air pollutants monitored by the Australian government and listed in the National Pollutant Inventory. In many cases, SIMs are effective tools for estimation when air pollutant levels exhibit clear spatial patterns. Given our real-world case study, the nitrogen dioxide level was sampled at central points of each SA2 (Statistical Area Level 2) areas, which is medium-sized general purpose areas defined by the Australian Bureau of Statistics (ABS). Sampling values are the yearly average of Sentinel-5P products (Offline Nitrogen Dioxide, and band for the total vertical column of NO_2) from Google Earth Engine of the year 2024. The spatial resolution of the Sentinel-5P product is 1,113 meters, and the unit of nitrogen dioxide level is mol/m^2.</p>
+
+                <div style="background: var(--color-bg-alt); border-radius: var(--radius-lg); margin: var(--spacing-lg) 0; text-align: center;">
+                    <div class="image-container">
+                        <img src="img/content/image010.png" alt="Figure 3-2: Nitrogen dioxide in the Greater Perth Area" class="clickable-image" onclick="openLightbox(this.src)" style="max-width: 100%; height: auto; border-radius: var(--radius-md);">
+                        <span class="image-zoom-hint">Click to enlarge</span>
+                    </div>
+                    <p style="text-align: center; font-size: 0.9rem; color: var(--color-text-muted); font-style: italic; margin-top: var(--spacing-md);">Figure 3-2: Nitrogen dioxide in the Greater Perth Area</p>
+                </div>
+
+                <h3>Key Findings</h3>
+                <p>Based on the real-world NO_2 estimation case study:</p>
+
+                <div class="explore-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-md);">
+                        <h4 style="color: var(--color-primary); margin: 0 0 var(--spacing-sm) 0;">Computational Efficiency</h4>
+                        <p style="margin: 0; font-size: 0.9rem;">Deterministic methods (Bilinear, Bicubic, Chebyshev) show significantly faster computation times compared to Kriging, making them suitable for large-scale applications.</p>
+                    </div>
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-md);">
+                        <h4 style="color: var(--color-primary); margin: 0 0 var(--spacing-sm) 0;">Prediction Accuracy</h4>
+                        <p style="margin: 0; font-size: 0.9rem;">RBF and LPI methods achieve comparable accuracy to Kriging for air pollutant estimation, with RMSE values within 5-10% of geostatistical methods.</p>
+                    </div>
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-md);">
+                        <h4 style="color: var(--color-primary); margin: 0 0 var(--spacing-sm) 0;">Surface Smoothness</h4>
+                        <p style="margin: 0; font-size: 0.9rem;">B-spline and Bezier methods produce visually smooth interpolation surfaces suitable for environmental visualization applications.</p>
+                    </div>
+                    <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-md);">
+                        <h4 style="color: var(--color-primary); margin: 0 0 var(--spacing-sm) 0;">Stability</h4>
+                        <p style="margin: 0; font-size: 0.9rem;">Chebyshev interpolation demonstrates numerical stability across different sampling patterns, maintaining consistent performance in repeated trials.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-block" id="summary-recommendations">
+                <h2>Summary and Recommendations</h2>
+                <p>Based on comprehensive benchmark testing through both Monte Carlo simulations and real-world applications, we provide the following recommendations:</p>
+
+                <div style="background: var(--color-bg-alt); padding: var(--spacing-lg); border-radius: var(--radius-md); border-left: 4px solid var(--color-primary);">
+                    <h4 style="margin-top: 0;">When to Use Deterministic Methods</h4>
+                    <ul style="margin-bottom: 0;">
+                        <li><strong>Grid-based data:</strong> Bilinear and Bicubic for geo-referenced images and DEM processing</li>
+                        <li><strong>Large-scale applications:</strong> Chebyshev and parametric methods for computational efficiency</li>
+                        <li><strong>Smooth surfaces required:</strong> B-spline and Bezier for visualization applications</li>
+                        <li><strong>Spatial dependence evident:</strong> RBF and LPI as alternatives to Kriging</li>
+                        <li><strong>Limited samples:</strong> Lagrange interpolation for very small datasets</li>
+                    </ul>
+                </div>
+
+                <p style="margin-top: var(--spacing-lg);">Deterministic interpolation methods offer viable alternatives to traditional geostatistical approaches, providing computational efficiency, numerical stability, and competitive accuracy across various spatial analysis scenarios.</p>
+            </section>
+
+            <!-- Navigation -->
+            <div style="margin-top: var(--spacing-2xl); display: flex; justify-content: space-between;">
+                <a href="#page2" style="display: inline-flex; align-items: center; gap: var(--spacing-xs); color: var(--color-primary); text-decoration: none;">
+                    <span>&larr;</span> Methods Review
+                </a>
+                <a href="#home" style="display: inline-flex; align-items: center; gap: var(--spacing-xs); color: var(--color-primary); text-decoration: none;">
+                    Back to Home
+                </a>
+            </div>
+        </article>
+    </div>
+
+    <!-- ===== PLAYGROUND ===== -->
+    <div id="page-playground" class="page-view" style="display: none;">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="#home">Home</a> <span>&rsaquo;</span> Playground
+        </div>
+
+        <!-- Page Content -->
+        <article class="page-content pg-content">
+            <header class="page-header">
+                <h1>Interactive Playground</h1>
+                <p>Experiment with spatial interpolation methods using real-time visualization</p>
+            </header>
+
+            <!-- Data Visualization -->
+            <div class="pg-chart-row">
+                <div class="pg-chart-card">
+                    <h3>Generated Grid Data</h3>
+                    <div id="dataGridChart" class="pg-chart square-layout"></div>
+                </div>
+                <div class="pg-chart-card">
+                    <h3>Train / Test Split</h3>
+                    <div id="trainTestChart" class="pg-chart"></div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <section class="pg-section" id="pg-results" style="display: none;">
+                <div class="pg-section-header">
+                    <h2>Interpolation Results</h2>
+                    <p>Compare prediction surfaces and error distributions</p>
+                </div>
+
+                <!-- Method Results Container -->
+                <div id="pgMethodResults"></div>
+
+                <!-- Comparison Boxplot -->
+                <div class="pg-chart-card pg-chart-full">
+                    <h3>RMSE Distribution Comparison</h3>
+                    <div id="boxplotChart" class="pg-chart pg-chart-large"></div>
+                </div>
+            </section>
+        </article>
+    </div>
+
+    <!-- Floating TOC / Playground Control Panel -->
+    <nav class="floating-toc" id="floatingTOC">
+        <div class="floating-toc-header" onclick="toggleTOC()">
+            <span class="floating-toc-title" id="tocTitle">Contents</span>
+            <span class="floating-toc-toggle-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </span>
+        </div>
+        <div class="floating-toc-content">
+            <!-- Regular TOC for non-playground pages -->
+            <ul id="tocList"></ul>
+
+            <!-- Playground Control Panel -->
+            <div id="playgroundControls" style="display: none;">
+                <!-- Data Generation Settings -->
+                <div class="pg-control-group">
+                    <h4 class="pg-control-title">Data Generation</h4>
+                    <label class="pg-control-label">
+                        <span>Grid Size</span>
+                        <select id="gridSize" class="pg-control-select">
+                            <option value="5">5×5</option>
+                            <option value="10" selected>10×10</option>
+                            <option value="15">15×15</option>
+                            <option value="20">20×20</option>
+                        </select>
+                    </label>
+                    <label class="pg-control-label">
+                        <span>Spatial (ρ)</span>
+                        <div class="pg-slider-row">
+                            <input type="range" id="rhoValue" class="pg-control-slider" min="0" max="0.9" step="0.1" value="0.5">
+                            <span id="rhoDisplay" class="pg-control-value">0.5</span>
+                        </div>
+                    </label>
+                    <label class="pg-control-label">
+                        <span>Train/Test</span>
+                        <select id="trainRatio" class="pg-control-select">
+                            <option value="0.5">50/50</option>
+                            <option value="0.6">60/40</option>
+                            <option value="0.7" selected>70/30</option>
+                            <option value="0.8">80/20</option>
+                        </select>
+                    </label>
+                    <button class="pg-control-btn pg-btn-primary" onclick="pgGenerateData()">
+                        Generate Data
+                    </button>
+                </div>
+
+                <!-- Method Selection -->
+                <div class="pg-control-group">
+                    <h4 class="pg-control-title">Methods</h4>
+                    <div class="pg-method-checkboxes">
+                        <label class="pg-method-check">
+                            <input type="checkbox" value="linear" checked>
+                            <span>Linear</span>
+                        </label>
+                        <label class="pg-method-check">
+                            <input type="checkbox" value="cubic" checked>
+                            <span>Cubic</span>
+                        </label>
+                        <label class="pg-method-check">
+                            <input type="checkbox" value="chebyshev">
+                            <span>Chebyshev</span>
+                        </label>
+                        <label class="pg-method-check">
+                            <input type="checkbox" value="bezier">
+                            <span>Bezier</span>
+                        </label>
+                        <label class="pg-method-check">
+                            <input type="checkbox" value="bspline">
+                            <span>B-spline</span>
+                        </label>
+                        <label class="pg-method-check">
+                            <input type="checkbox" value="rbf" checked>
+                            <span>RBF</span>
+                        </label>
+                        <label class="pg-method-check">
+                            <input type="checkbox" value="lpi">
+                            <span>LPI</span>
+                        </label>
+                        <label class="pg-method-check">
+                            <input type="checkbox" value="mars">
+                            <span>MARS</span>
+                        </label>
+                        <label class="pg-method-check">
+                            <input type="checkbox" value="idw" checked>
+                            <span>IDW</span>
+                        </label>
+                        <label class="pg-method-check">
+                            <input type="checkbox" value="kriging" checked>
+                            <span>Kriging</span>
+                        </label>
+                    </div>
+                    <button class="pg-control-btn pg-btn-success" onclick="pgRunInterpolation()">
+                        Run Interpolation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Deterministic Interpolation Methods.</p>
+            <div class="footer-links">
+                Contact <a href="mailto:zehua.zhang@curtin.edu.au">Dr. Zehua Zhang</a>
+                <a href="mailto:maxuankai20@mails.ucas.ac.cn">Dr. Xuankai Ma</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===== SPA Routing =====
+        const pageRoutes = {
+            'home': { title: 'Home', breadcrumb: '<a href="#home">Home</a>' },
+            'page1': { title: 'Overview', breadcrumb: '<a href="#home">Home</a> <span>&rsaquo;</span> Overview' },
+            'page2': { title: 'Methods Review', breadcrumb: '<a href="#home">Home</a> <span>&rsaquo;</span> Methods Review' },
+            'page3': { title: 'Benchmark Testing', breadcrumb: '<a href="#home">Home</a> <span>&rsaquo;</span> Benchmark Testing' },
+            'playground': { title: 'Playground', breadcrumb: '<a href="#home">Home</a> <span>&rsaquo;</span> Playground' }
+        };
+
+        const tocData = {
+            'home': [],
+            'page1': [
+                { href: '#introduction', text: 'Introduction' },
+                { href: '#beyond-traditional', text: 'Beyond Traditional' },
+                { href: '#methods', text: 'Deterministic Methods' },
+                { href: '#taxonomy', text: 'Taxonomy' },
+                { href: '#characteristics', text: 'Key Characteristics' },
+                { href: '#references-1', text: 'References' }
+            ],
+            'page2': [
+                { href: '#introduction', text: 'Introduction' },
+                { href: '#formulations', text: 'Mathematical Formulations' },
+                { href: '#summary', text: 'Summary of Methods' },
+                { href: '#software', text: 'Software Implementations' },
+                { href: '#modelling', text: 'Geospatial Modelling' },
+                { href: '#references-2', text: 'References' }
+            ],
+            'page3': [
+                { href: '#overview', text: 'Overview' },
+                { href: '#monte-carlo', text: 'Monte Carlo Simulations' },
+                { href: '#real-world', text: 'Real-World Scenario' },
+                { href: '#summary-recommendations', text: 'Summary' }
+            ],
+            'playground': [
+                { href: '#pg-data-generation', text: 'Data Generation' },
+                { href: '#pg-method-selection', text: 'Method Selection' },
+                { href: '#pg-results', text: 'Results' }
+            ]
+        };
+
+        let currentPage = 'home';
+
+        function navigateTo(page) {
+            currentPage = page;
+
+            // Hide all pages
+            document.querySelectorAll('.page-view').forEach(p => p.style.display = 'none');
+
+            // Show selected page
+            const pageEl = document.getElementById('page-' + page);
+            if (pageEl) {
+                pageEl.style.display = 'block';
+            }
+
+            // Update nav active state
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === page) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Update breadcrumb
+            const breadcrumbEl = document.querySelector('.breadcrumb');
+            if (breadcrumbEl && page !== 'home') {
+                breadcrumbEl.innerHTML = pageRoutes[page].breadcrumb;
+            }
+            if (breadcrumbEl && page === 'home') {
+                breadcrumbEl.style.display = 'none';
+            } else if (breadcrumbEl) {
+                breadcrumbEl.style.display = 'block';
+            }
+
+            // Update TOC
+            updateTOC(page);
+
+            // Show/hide floating TOC based on page
+            const floatingTOC = document.getElementById('floatingTOC');
+            if (floatingTOC) {
+                if (page === 'home') {
+                    floatingTOC.style.display = 'none';
+                } else {
+                    floatingTOC.style.display = 'block';
+                    // Auto-expand TOC for playground
+                    if (page === 'playground') {
+                        floatingTOC.classList.remove('collapsed');
+                    }
+                }
+            }
+
+            // Initialize playground if navigating to it
+            if (page === 'playground') {
+                setTimeout(initPlayground, 100);
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+
+            // Update URL hash
+            history.pushState({ page: page }, '', '#' + page);
+
+            // Trigger MathJax re-render after a short delay
+            setTimeout(() => {
+                if (window.MathJax && MathJax.typesetPromise) {
+                    const pageElement = document.getElementById('page-' + page);
+                    if (pageElement) {
+                        MathJax.typesetPromise([pageElement]).catch(err => console.log('MathJax render error:', err));
+                    }
+                }
+            }, 100);
+        }
+
+        function updateTOC(page) {
+            const tocList = document.getElementById('tocList');
+            const playgroundControls = document.getElementById('playgroundControls');
+            const tocTitle = document.getElementById('tocTitle');
+
+            if (page === 'playground') {
+                // Show playground control panel
+                tocList.style.display = 'none';
+                playgroundControls.style.display = 'block';
+                tocTitle.textContent = 'Controls';
+            } else {
+                // Show regular TOC
+                tocList.style.display = 'block';
+                playgroundControls.style.display = 'none';
+                tocTitle.textContent = 'Contents';
+
+                if (tocData[page]) {
+                    tocList.innerHTML = tocData[page].map(item =>
+                        `<li><a href="${item.href}">${item.text}</a></li>`
+                    ).join('');
+
+                    // Update active state on scroll
+                    updateActiveTOC();
+                } else {
+                    tocList.innerHTML = '';
+                }
+            }
+        }
+
+        // Handle hash change
+        function handleHashChange() {
+            const hash = window.location.hash.slice(1) || 'home';
+            if (pageRoutes[hash]) {
+                navigateTo(hash);
+            }
+        }
+
+        // Listen for hash changes
+        window.addEventListener('hashchange', handleHashChange);
+
+        // Handle initial hash
+        handleHashChange();
+
+        // Intercept navigation link clicks
+        document.querySelectorAll('[data-nav]').forEach(el => {
+            el.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = this.getAttribute('data-nav');
+                navigateTo(target);
+            });
+        });
+
+        // Update nav-logo click
+        document.querySelector('.nav-logo').addEventListener('click', function(e) {
+            e.preventDefault();
+            navigateTo('home');
+        });
+
+        // ===== Lightbox functionality =====
+        function openLightbox(src) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = src;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('lightbox').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeLightbox();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+
+        // ===== TOC Toggle functionality =====
+        function toggleTOC() {
+            const toc = document.getElementById('floatingTOC');
+            toc.classList.toggle('collapsed');
+        }
+
+        // Active TOC item on scroll
+        function updateActiveTOC() {
+            if (currentPage === 'home') return;
+
+            const tocLinks = document.querySelectorAll('.floating-toc a');
+            const sections = document.querySelectorAll('.page-view.active section[id]');
+
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (window.scrollY >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            tocLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateActiveTOC);
+
+        // Initial TOC update
+        updateTOC(currentPage);
+
+        // ===== PLAYGROUND =====
+        // Global state
+        const pgState = {
+            data: [],
+            trainData: [],
+            testData: [],
+            trainIndices: [],
+            testIndices: [],
+            gridSize: 10,
+            rho: 0.5,
+            gridResolution: 10,  // Same as gridSize for prediction on original grid
+            charts: {},
+            results: {}
+        };
+
+        // Initialize playground
+        function initPlayground() {
+            // Set up event listener for rho slider
+            const rhoSlider = document.getElementById('rhoValue');
+            const rhoDisplay = document.getElementById('rhoDisplay');
+            if (rhoSlider && rhoDisplay) {
+                rhoSlider.addEventListener('input', function() {
+                    rhoDisplay.textContent = parseFloat(this.value).toFixed(1);
+                });
+            }
+
+            // Initialize with default data
+            setTimeout(() => {
+                pgGenerateData();
+            }, 200);
+        }
+
+        // Generate spatial data using SAR process
+        function pgGenerateData() {
+            // Show loading state
+            const chartRow = document.querySelector('.pg-chart-row');
+            if (chartRow) {
+                chartRow.innerHTML = `
+                    <div class="pg-chart-card" style="grid-column: 1/-1;">
+                        <div class="pg-loading">
+                            <div class="pg-spinner"></div>
+                            <p style="margin-left: var(--spacing-md);">Generating spatial data...</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Use setTimeout to allow UI to update before heavy computation
+            setTimeout(() => {
+                // Clear and hide results section when parameters change
+                const resultsSection = document.getElementById('pg-results');
+                if (resultsSection) {
+                    resultsSection.style.display = 'none';
+                }
+                pgState.results = {};
+
+                const gridSize = parseInt(document.getElementById('gridSize').value);
+                const rho = parseFloat(document.getElementById('rhoValue').value);
+                const trainRatio = parseFloat(document.getElementById('trainRatio').value);
+
+                pgState.gridSize = gridSize;
+                pgState.gridResolution = gridSize;  // Prediction on same grid resolution
+                pgState.rho = rho;
+
+            // Generate spatial weights matrix (queen criterion)
+            const n = gridSize * gridSize;
+            const W = pgBuildSpatialWeights(gridSize);
+
+            // Generate SAR data: Y = (I - rho*W)^(-1) * epsilon
+            const I = Array(n).fill(0).map((_, i) => Array(n).fill(0).map((_, j) => i === j ? 1 : 0));
+            const M = I.map((row, i) => row.map((val, j) => val - rho * W[i][j]));
+
+            // Generate random errors
+            const epsilon = Array(n).fill(0).map(() => (Math.random() - 0.5) * 2);
+
+            // Solve M * Y = epsilon
+            const Y = pgSolveLinearSystem(M, epsilon);
+
+            // Normalize to [0, 1]
+            const yMin = Math.min(...Y);
+            const yMax = Math.max(...Y);
+            const YNorm = Y.map(y => (y - yMin) / (yMax - yMin));
+
+            // Create data points
+            const data = [];
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    const idx = i * gridSize + j;
+                    data.push({
+                        x: j,
+                        y: gridSize - 1 - i,
+                        z: YNorm[idx],
+                        zTrue: YNorm[idx]
+                    });
+                }
+            }
+
+            pgState.data = data;
+
+            // Split into train and test (always include corners in train set)
+            const cornerIndices = [0, gridSize - 1, n - gridSize, n - 1];
+            const otherIndices = Array.from({ length: n }, (_, i) => i).filter(i => !cornerIndices.includes(i));
+
+            // Shuffle other indices
+            pgShuffleArray(otherIndices);
+
+            const trainSize = Math.floor(n * trainRatio);
+            let trainIndices = [...cornerIndices];
+
+            while (trainIndices.length < trainSize && otherIndices.length > 0) {
+                trainIndices.push(otherIndices.pop());
+            }
+
+            const testIndices = Array.from({ length: n }, (_, i) => i).filter(i => !trainIndices.includes(i));
+
+            pgState.trainIndices = trainIndices;
+            pgState.testIndices = testIndices;
+            pgState.trainData = trainIndices.map(i => data[i]);
+            pgState.testData = testIndices.map(i => data[i]);
+
+            // Clear loading state
+            const chartRow = document.querySelector('.pg-chart-row');
+            if (chartRow && chartRow.innerHTML.includes('pg-spinner')) {
+                chartRow.innerHTML = `
+                    <div class="pg-chart-card">
+                        <h3>Generated Grid Data</h3>
+                        <div id="dataGridChart" class="pg-chart square-layout"></div>
+                    </div>
+                    <div class="pg-chart-card">
+                        <h3>Train / Test Split</h3>
+                        <div id="trainTestChart" class="pg-chart"></div>
+                    </div>
+                `;
+            }
+
+            // Update charts
+            pgUpdateDataCharts();
+            }, 50);
+        }
+
+        // Build spatial weights matrix (queen criterion)
+        function pgBuildSpatialWeights(size) {
+            const n = size * size;
+            const W = Array(n).fill(0).map(() => Array(n).fill(0));
+
+            for (let i = 0; i < size; i++) {
+                for (let j = 0; j < size; j++) {
+                    const idx = i * size + j;
+                    const neighbors = [];
+
+                    // 8-direction queen criterion
+                    for (let di = -1; di <= 1; di++) {
+                        for (let dj = -1; dj <= 1; dj++) {
+                            if (di === 0 && dj === 0) continue;
+                            const ni = i + di;
+                            const nj = j + dj;
+                            if (ni >= 0 && ni < size && nj >= 0 && nj < size) {
+                                neighbors.push(ni * size + nj);
+                            }
+                        }
+                    }
+
+                    // Row normalize
+                    if (neighbors.length > 0) {
+                        neighbors.forEach(nbr => {
+                            W[idx][nbr] = 1 / neighbors.length;
+                        });
+                    }
+                }
+            }
+
+            return W;
+        }
+
+        // Solve linear system using Gaussian elimination
+        function pgSolveLinearSystem(A, b) {
+            const n = A.length;
+            const Aug = A.map((row, i) => [...row, b[i]]);
+
+            // Forward elimination with partial pivoting
+            for (let i = 0; i < n; i++) {
+                let maxRow = i;
+                for (let k = i + 1; k < n; k++) {
+                    if (Math.abs(Aug[k][i]) > Math.abs(Aug[maxRow][i])) {
+                        maxRow = k;
+                    }
+                }
+                [Aug[i], Aug[maxRow]] = [Aug[maxRow], Aug[i]];
+
+                for (let k = i + 1; k < n; k++) {
+                    const factor = Aug[k][i] / Aug[i][i];
+                    for (let j = i; j <= n; j++) {
+                        Aug[k][j] -= factor * Aug[i][j];
+                    }
+                }
+            }
+
+            // Back substitution
+            const x = new Array(n).fill(0);
+            for (let i = n - 1; i >= 0; i--) {
+                let sum = 0;
+                for (let j = i + 1; j < n; j++) {
+                    sum += Aug[i][j] * x[j];
+                }
+                x[i] = (Aug[i][n] - sum) / Aug[i][i];
+            }
+
+            return x;
+        }
+
+        // Shuffle array
+        function pgShuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Update data visualization charts
+        function pgUpdateDataCharts() {
+            pgRenderDataGridChart();
+            pgRenderTrainTestChart();
+        }
+
+        // Render data grid chart using CSS grid
+        function pgRenderDataGridChart() {
+            const chartDom = document.getElementById('dataGridChart');
+            if (!chartDom) return;
+
+            const gridSize = pgState.gridSize;
+            const data = pgState.data;
+            const zValues = data.map(d => d.z);
+            const zMin = Math.min(...zValues);
+            const zMax = Math.max(...zValues);
+
+            // Color scale function
+            const getColor = (value) => {
+                const colors = ['#313695', '#4575b4', '#74add1', '#abd9e9', '#e0f3f8',
+                                '#ffffcc', '#fee090', '#fdae61', '#f46d43', '#d73027', '#a50026'];
+                const t = (value - zMin) / (zMax - zMin);
+                const idx = Math.min(Math.floor(t * (colors.length - 1)), colors.length - 1);
+                return colors[idx];
+            };
+
+            // Create CSS grid heatmap
+            let html = `
+                <div class="pg-heatmap-container">
+                    <div class="pg-heatmap-grid" style="grid-template-columns: repeat(${gridSize}, 1fr);">
+            `;
+
+            // Create cells row by row (from top to bottom)
+            for (let row = gridSize - 1; row >= 0; row--) {
+                for (let col = 0; col < gridSize; col++) {
+                    const point = data.find(d => d.x === col && d.y === row);
+                    const value = point ? point.z : 0;
+                    const color = getColor(value);
+                    html += `
+                        <div class="pg-heatmap-cell" style="background-color: ${color};"
+                             data-x="${col}" data-y="${row}" data-value="${value.toFixed(3)}">
+                        </div>
+                    `;
+                }
+            }
+
+            html += `
+                    </div>
+                    <div class="pg-heatmap-legend">
+                        <span>${zMin.toFixed(3)}</span>
+                        <div class="pg-legend-gradient"></div>
+                        <span>${zMax.toFixed(3)}</span>
+                    </div>
+                </div>
+            `;
+
+            chartDom.innerHTML = html;
+
+            // Set legend gradient
+            const legendGradient = chartDom.querySelector('.pg-legend-gradient');
+            if (legendGradient) {
+                legendGradient.style.background = `linear-gradient(to right,
+                    #313695, #4575b4, #74add1, #abd9e9, #e0f3f8,
+                    #ffffcc, #fee090, #fdae61, #f46d43, #d73027, #a50026)`;
+            }
+
+            // Add interactive tooltip
+            pgInitHeatmapInteraction(chartDom);
+        }
+
+        // Render train/test split chart
+        function pgRenderTrainTestChart() {
+            const chartDom = document.getElementById('trainTestChart');
+            if (!chartDom) return;
+
+            if (pgState.charts.trainTest) {
+                pgState.charts.trainTest.dispose();
+            }
+
+            pgState.charts.trainTest = echarts.init(chartDom);
+
+            const trainData = pgState.trainData.map(d => ({ value: [d.x, d.y], itemStyle: { color: '#059669' } }));
+            const testData = pgState.testData.map(d => ({ value: [d.x, d.y], itemStyle: { color: '#d97706' } }));
+
+            const option = {
+                tooltip: {
+                    formatter: params => {
+                        const type = params.seriesIndex === 0 ? 'Train' : 'Test';
+                        const x = params.data.value[0];
+                        const y = params.data.value[1];
+                        // Find the actual data point to get the z value
+                        const dataset = params.seriesIndex === 0 ? pgState.trainData : pgState.testData;
+                        const point = dataset.find(d => d.x === x && d.y === y);
+                        const zValue = point ? point.z.toFixed(3) : 'N/A';
+                        return `(${x}, ${y})<br/>${type} Set<br/>Value: ${zValue}`;
+                    }
+                },
+                legend: {
+                    data: ['Train', 'Test'],
+                    bottom: '5%'
+                },
+                xAxis: {
+                    type: 'value',
+                    min: -0.5,
+                    max: pgState.gridSize - 0.5,
+                    name: 'X'
+                },
+                yAxis: {
+                    type: 'value',
+                    min: -0.5,
+                    max: pgState.gridSize - 0.5,
+                    name: 'Y'
+                },
+                grid: {
+                    top: '10%',
+                    bottom: '15%',
+                    left: '10%',
+                    right: '5%'
+                },
+                series: [
+                    {
+                        name: 'Train',
+                        type: 'scatter',
+                        symbolSize: 15,
+                        data: trainData
+                    },
+                    {
+                        name: 'Test',
+                        type: 'scatter',
+                        symbolSize: 15,
+                        data: testData
+                    }
+                ]
+            };
+
+            pgState.charts.trainTest.setOption(option);
+        }
+
+        // Run interpolation for selected methods
+        function pgRunInterpolation() {
+            // Get selected methods (support both old and new class names)
+            const selectedMethods = Array.from(document.querySelectorAll('.pg-method-checkbox input:checked, .pg-method-check input:checked'))
+                .map(cb => cb.value);
+
+            if (selectedMethods.length === 0) {
+                alert('Please select at least one interpolation method!');
+                return;
+            }
+
+            // Show results section
+            document.getElementById('pg-results').style.display = 'block';
+
+            // Show loading state
+            const methodResults = document.getElementById('pgMethodResults');
+            methodResults.innerHTML = `
+                <div class="pg-loading">
+                    <div class="pg-spinner"></div>
+                    <p style="margin-left: var(--spacing-md);">Running interpolation calculations...</p>
+                </div>
+            `;
+
+            // Use setTimeout to allow UI to update
+            setTimeout(() => {
+                // Clear previous results
+                pgState.results = {};
+                methodResults.innerHTML = '';
+
+                // Run interpolation for each method
+                selectedMethods.forEach(method => {
+                    const result = pgRunMethod(method);
+                    pgState.results[method] = result;
+                    pgRenderMethodResult(method, result);
+                });
+
+                // Render comparison boxplot
+                setTimeout(() => pgRenderBoxplotChart(selectedMethods), 100);
+            }, 50);
+        }
+
+        // Run interpolation for a single method
+        function pgRunMethod(method) {
+            const gridRes = pgState.gridResolution;
+            const gridPoints = [];
+            for (let i = 0; i < gridRes; i++) {
+                for (let j = 0; j < gridRes; j++) {
+                    gridPoints.push({
+                        x: j / (gridRes - 1) * (pgState.gridSize - 1),
+                        y: (gridRes - 1 - i) / (gridRes - 1) * (pgState.gridSize - 1)
+                    });
+                }
+            }
+
+            // Interpolate
+            const values = gridPoints.map(point => {
+                return pgInterpolatePoint(point, method);
+            });
+
+            // Calculate errors on test set
+            const errors = pgState.testData.map(testPoint => {
+                const gridX = Math.round(testPoint.x / (pgState.gridSize - 1) * (gridRes - 1));
+                const gridY = Math.round((pgState.gridSize - 1 - testPoint.y) / (pgState.gridSize - 1) * (gridRes - 1));
+                const idx = gridY * gridRes + gridX;
+                const predicted = values[idx] || 0;
+                return Math.abs(testPoint.zTrue - predicted);
+            });
+
+            // Calculate metrics
+            const rmse = Math.sqrt(errors.reduce((sum, e) => sum + e * e, 0) / errors.length);
+            const mae = errors.reduce((sum, e) => sum + e, 0) / errors.length;
+
+            return {
+                gridPoints,
+                values,
+                errors,
+                rmse,
+                mae
+            };
+        }
+
+        // Interpolate a single point - dispatch to correct method
+        function pgInterpolatePoint(point, method) {
+            const trainCoords = pgState.trainData.map(d => [d.x, d.y]);
+            const trainValues = pgState.trainData.map(d => d.z);
+
+            switch (method) {
+                case 'linear':
+                    return pgLinearInterpolatePoint(point, trainCoords, trainValues);
+                case 'cubic':
+                    return pgCubicInterpolatePoint(point, trainCoords, trainValues);
+                case 'chebyshev':
+                    return pgChebyshevInterpolatePoint(point, trainCoords, trainValues);
+                case 'bezier':
+                    return pgBezierInterpolatePoint(point, trainCoords, trainValues);
+                case 'bspline':
+                    return pgBsplineInterpolatePoint(point, trainCoords, trainValues);
+                case 'rbf':
+                    return pgRbfInterpolatePoint(point, trainCoords, trainValues);
+                case 'lpi':
+                    return pgLpiInterpolatePoint(point, trainCoords, trainValues);
+                case 'mars':
+                    return pgMarsInterpolatePoint(point, trainCoords, trainValues);
+                case 'idw':
+                    return pgIdwInterpolatePoint(point, trainCoords, trainValues);
+                case 'kriging':
+                    return pgKrigingInterpolatePoint(point, trainCoords, trainValues);
+                default:
+                    return 0;
+            }
+        }
+
+        // ========== LINEAR (Bilinear) Interpolation ==========
+        // Uses scipy.interpolate.LinearNDInterpolator equivalent
+        function pgLinearInterpolatePoint(point, trainCoords, trainValues) {
+            return pgLinearNDInterpolate(point, trainCoords, trainValues);
+        }
+
+        function pgLinearNDInterpolate(point, trainCoords, trainValues) {
+            // Find the triangle containing the point using Delaunay-like approach
+            const n = trainCoords.length;
+            if (n < 3) return trainValues[0];
+
+            // Simple approach: find 3 nearest points and do barycentric interpolation
+            const distances = trainCoords.map(c =>
+                Math.sqrt(Math.pow(point.x - c[0], 2) + Math.pow(point.y - c[1], 2))
+            );
+
+            // Check if point coincides with a training point
+            const minDistIdx = distances.indexOf(Math.min(...distances));
+            if (distances[minDistIdx] < 0.001) {
+                return trainValues[minDistIdx];
+            }
+
+            // Find 3 nearest points
+            const indices = distances
+                .map((d, i) => ({ d, i }))
+                .sort((a, b) => a.d - b.d)
+                .slice(0, 3)
+                .map(x => x.i);
+
+            const p0 = trainCoords[indices[0]];
+            const p1 = trainCoords[indices[1]];
+            const p2 = trainCoords[indices[2]];
+            const v0 = trainValues[indices[0]];
+            const v1 = trainValues[indices[1]];
+            const v2 = trainValues[indices[2]];
+
+            // Barycentric interpolation
+            const denom = (p1[1] - p2[1]) * (p0[0] - p2[0]) + (p2[0] - p1[0]) * (p0[1] - p2[1]);
+            if (Math.abs(denom) < 1e-10) {
+                // Degenerate triangle, use distance-weighted average
+                const w0 = 1 / (distances[indices[0]] + 0.001);
+                const w1 = 1 / (distances[indices[1]] + 0.001);
+                const w2 = 1 / (distances[indices[2]] + 0.001);
+                return (v0 * w0 + v1 * w1 + v2 * w2) / (w0 + w1 + w2);
+            }
+
+            const w0 = ((p1[1] - p2[1]) * (point.x - p2[0]) + (p2[0] - p1[0]) * (point.y - p2[1])) / denom;
+            const w1 = ((p2[1] - p0[1]) * (point.x - p2[0]) + (p0[0] - p2[0]) * (point.y - p2[1])) / denom;
+            const w2 = 1 - w0 - w1;
+
+            return v0 * w0 + v1 * w1 + v2 * w2;
+        }
+
+        // ========== CUBIC (Bicubic) Interpolation ==========
+        // Uses scipy.interpolate.CloughTocher2DInterpolator equivalent
+        function pgCubicInterpolatePoint(point, trainCoords, trainValues) {
+            // For frontend, use a more sophisticated cubic interpolation
+            // Find nearby points and fit a cubic surface
+            const n = trainCoords.length;
+            if (n < 6) return pgLinearNDInterpolate(point, trainCoords, trainValues);
+
+            const distances = trainCoords.map(c =>
+                Math.sqrt(Math.pow(point.x - c[0], 2) + Math.pow(point.y - c[1], 2))
+            );
+
+            // Check if point coincides with training point
+            const minDistIdx = distances.indexOf(Math.min(...distances));
+            if (distances[minDistIdx] < 0.001) {
+                return trainValues[minDistIdx];
+            }
+
+            // Use 6 nearest points for quadratic/cubic fit
+            const k = Math.min(6, n);
+            const indices = distances
+                .map((d, i) => ({ d, i }))
+                .sort((a, b) => a.d - b.d)
+                .slice(0, k)
+                .map(x => x.i);
+
+            // Extract local coordinates (relative to point)
+            const localCoords = indices.map(i => [
+                trainCoords[i][0] - point.x,
+                trainCoords[i][1] - point.y
+            ]);
+            const localValues = indices.map(i => trainValues[i]);
+
+            // Build design matrix for quadratic: [1, x, y, x^2, xy, y^2]
+            const X = [];
+            for (let i = 0; i < k; i++) {
+                const x = localCoords[i][0];
+                const y = localCoords[i][1];
+                X.push([1, x, y, x * x, x * y, y * y]);
+            }
+
+            // Weighted least squares with distance weights
+            const weights = indices.map(i => 1 / (distances[i] + 0.1));
+
+            try {
+                const beta = pgWeightedLeastSquares(X, localValues, weights);
+                // At the point (local coords = 0,0), only constant term remains
+                const result = beta[0];
+                // Validate result
+                if (isFinite(result)) {
+                    return result;
+                }
+            } catch (e) {
+                // Fall through to linear interpolation
+            }
+
+            // Fallback to linear interpolation
+            return pgLinearNDInterpolate(point, trainCoords, trainValues);
+        }
+
+        // ========== Chebyshev Interpolation ==========
+        // Uses numpy.polynomial.chebyshev.chebvander equivalent
+        function pgChebyshevInterpolatePoint(point, trainCoords, trainValues) {
+            const degree = 2; // Reduced from 3 to avoid overfitting issues
+
+            // Normalize coordinates to [-1, 1]
+            const xCoords = trainCoords.map(c => c[0]);
+            const yCoords = trainCoords.map(c => c[1]);
+            const xMin = Math.min(...xCoords), xMax = Math.max(...xCoords);
+            const yMin = Math.min(...yCoords), yMax = Math.max(...yCoords);
+
+            const normalize = (v, min, max) => {
+                const denom = max - min;
+                if (denom <= 1e-12) return 0;
+                return 2 * (v - min) / denom - 1;
+            };
+
+            const xTrainNorm = xCoords.map(x => normalize(x, xMin, xMax));
+            const yTrainNorm = yCoords.map(y => normalize(y, yMin, yMax));
+            const xPointNorm = normalize(point.x, xMin, xMax);
+            const yPointNorm = normalize(point.y, yMin, yMax);
+
+            // Build Chebyshev Vandermonde matrix
+            const A = [];
+            for (let i = 0; i < trainCoords.length; i++) {
+                const row = [];
+                for (let di = 0; di <= degree; di++) {
+                    for (let dj = 0; dj <= degree; dj++) {
+                        row.push(pgChebyshevPoly(xTrainNorm[i], di) * pgChebyshevPoly(yTrainNorm[i], dj));
+                    }
+                }
+                A.push(row);
+            }
+
+            // Solve least squares with fallback
+            let coeffs;
+            try {
+                coeffs = pgLeastSquares(A, trainValues);
+                // Check if result is valid
+                if (!coeffs || !coeffs.every(c => isFinite(c))) {
+                    throw new Error('Invalid coefficients');
+                }
+            } catch (e) {
+                // Fallback to IDW
+                return pgIdwInterpolatePoint(point, trainCoords, trainValues);
+            }
+
+            // Predict at point
+            let result = 0;
+            let idx = 0;
+            for (let di = 0; di <= degree; di++) {
+                for (let dj = 0; dj <= degree; dj++) {
+                    result += coeffs[idx++] * pgChebyshevPoly(xPointNorm, di) * pgChebyshevPoly(yPointNorm, dj);
+                }
+            }
+
+            return isFinite(result) ? result : pgIdwInterpolatePoint(point, trainCoords, trainValues);
+        }
+
+        // Chebyshev polynomial T_n(x) = cos(n * arccos(x))
+        function pgChebyshevPoly(x, n) {
+            if (n === 0) return 1;
+            if (n === 1) return x;
+            if (x < -1) x = -1;
+            if (x > 1) x = 1;
+            return Math.cos(n * Math.acos(x));
+        }
+
+        // ========== Bezier Interpolation ==========
+        // Uses Bernstein polynomial basis
+        function pgBezierInterpolatePoint(point, trainCoords, trainValues) {
+            const degree = 2; // Reduced for stability
+
+            // Normalize coordinates to [0, 1]
+            const xCoords = trainCoords.map(c => c[0]);
+            const yCoords = trainCoords.map(c => c[1]);
+            const xMin = Math.min(...xCoords), xMax = Math.max(...xCoords);
+            const yMin = Math.min(...yCoords), yMax = Math.max(...yCoords);
+
+            const normalize01 = (v, min, max) => {
+                const denom = max - min;
+                if (denom <= 1e-12) return 0;
+                return (v - min) / denom;
+            };
+
+            const uTrain = xCoords.map(x => normalize01(x, xMin, xMax));
+            const vTrain = yCoords.map(y => normalize01(y, yMin, yMax));
+            const uPoint = normalize01(point.x, xMin, xMax);
+            const vPoint = normalize01(point.y, yMin, yMax);
+
+            // Build Bernstein Vandermonde matrix
+            const A = [];
+            for (let i = 0; i < trainCoords.length; i++) {
+                const row = [];
+                for (let di = 0; di <= degree; di++) {
+                    for (let dj = 0; dj <= degree; dj++) {
+                        row.push(pgBernsteinPoly(uTrain[i], degree, di) * pgBernsteinPoly(vTrain[i], degree, dj));
+                    }
+                }
+                A.push(row);
+            }
+
+            // Solve least squares with fallback
+            let coeffs;
+            try {
+                coeffs = pgLeastSquares(A, trainValues);
+                if (!coeffs || !coeffs.every(c => isFinite(c))) {
+                    throw new Error('Invalid coefficients');
+                }
+            } catch (e) {
+                return pgIdwInterpolatePoint(point, trainCoords, trainValues);
+            }
+
+            // Predict at point
+            let result = 0;
+            let idx = 0;
+            for (let di = 0; di <= degree; di++) {
+                for (let dj = 0; dj <= degree; dj++) {
+                    result += coeffs[idx++] * pgBernsteinPoly(uPoint, degree, di) * pgBernsteinPoly(vPoint, degree, dj);
+                }
+            }
+
+            return isFinite(result) ? result : pgIdwInterpolatePoint(point, trainCoords, trainValues);
+        }
+
+        // Bernstein polynomial B_{i,n}(t) = C(n,i) * t^i * (1-t)^(n-i)
+        function pgBernsteinPoly(t, n, i) {
+            return pgBinomial(n, i) * Math.pow(t, i) * Math.pow(1 - t, n - i);
+        }
+
+        function pgBinomial(n, k) {
+            if (k < 0 || k > n) return 0;
+            if (k === 0 || k === n) return 1;
+            let result = 1;
+            for (let i = 0; i < k; i++) {
+                result = result * (n - i) / (i + 1);
+            }
+            return result;
+        }
+
+        // ========== B-spline Interpolation ==========
+        // Uses scipy.interpolate.SmoothBivariateSpline equivalent
+        function pgBsplineInterpolatePoint(point, trainCoords, trainValues) {
+            const n = trainCoords.length;
+
+            // Use local weighted regression with tricube kernel
+            const distances = trainCoords.map(c =>
+                Math.sqrt(Math.pow(point.x - c[0], 2) + Math.pow(point.y - c[1], 2))
+            );
+
+            // Check for exact match
+            const minDistIdx = distances.indexOf(Math.min(...distances));
+            if (distances[minDistIdx] < 0.001) {
+                return trainValues[minDistIdx];
+            }
+
+            // Use local neighborhood (k nearest)
+            const k = Math.min(Math.min(10, n), n);
+            const indices = distances
+                .map((d, i) => ({ d, i }))
+                .sort((a, b) => a.d - b.d)
+                .slice(0, k)
+                .map(x => x.i);
+
+            const localCoords = indices.map(i => [
+                trainCoords[i][0] - point.x,
+                trainCoords[i][1] - point.y
+            ]);
+            const localValues = indices.map(i => trainValues[i]);
+            const localDists = indices.map(i => distances[i]);
+
+            // Tricube weight function
+            const maxDist = Math.max(...localDists);
+            const weights = localDists.map(d => {
+                const u = maxDist > 0 ? d / maxDist : 0;
+                return Math.pow(Math.max(0, 1 - Math.pow(u, 3)), 3);
+            });
+
+            // Build local polynomial basis (quadratic)
+            const X = [];
+            for (let i = 0; i < k; i++) {
+                const x = localCoords[i][0];
+                const y = localCoords[i][1];
+                X.push([1, x, y, x * x, x * y, y * y]);
+            }
+
+            try {
+                const beta = pgWeightedLeastSquares(X, localValues, weights);
+                if (beta && isFinite(beta[0])) {
+                    return beta[0];
+                }
+            } catch (e) {
+                // Continue to fallback
+            }
+
+            // Fall back to weighted average
+            const sumW = weights.reduce((a, b) => a + b, 0);
+            if (sumW > 0) {
+                const sumV = localValues.reduce((sum, v, i) => sum + v * weights[i], 0);
+                return sumV / sumW;
+            }
+
+            // Final fallback to IDW
+            return pgIdwInterpolatePoint(point, trainCoords, trainValues);
+        }
+
+        // ========== RBF Interpolation ==========
+        // Uses scipy.interpolate.RBFInterpolator equivalent
+        function pgRbfInterpolatePoint(point, trainCoords, trainValues) {
+            const n = trainCoords.length;
+            const neighbors = Math.min(n, 30); // Reduced for stability
+            const kernel = 'thin_plate_spline';
+
+            // Sample neighbors for performance
+            let indices = Array.from({ length: n }, (_, i) => i);
+            if (n > neighbors) {
+                const distances = trainCoords.map(c =>
+                    Math.sqrt(Math.pow(point.x - c[0], 2) + Math.pow(point.y - c[1], 2))
+                );
+                indices = distances
+                    .map((d, i) => ({ d, i }))
+                    .sort((a, b) => a.d - b.d)
+                    .slice(0, neighbors)
+                    .map(x => x.i);
+            }
+
+            const localCoords = indices.map(i => trainCoords[i]);
+            const localValues = indices.map(i => trainValues[i]);
+
+            // Check for exact match
+            for (let i = 0; i < localCoords.length; i++) {
+                const dist = Math.sqrt(Math.pow(point.x - localCoords[i][0], 2) + Math.pow(point.y - localCoords[i][1], 2));
+                if (dist < 0.001) return localValues[i];
+            }
+
+            try {
+                // Compute RBF weights
+                const phi = pgComputeRBFMatrix(localCoords, kernel);
+                const weights = pgSolveLinearSystem(phi, localValues);
+
+                if (!weights || !weights.every(w => isFinite(w))) {
+                    throw new Error('Invalid RBF weights');
+                }
+
+                // Interpolate
+                let result = 0;
+                for (let i = 0; i < localCoords.length; i++) {
+                    const dist = Math.sqrt(
+                        Math.pow(point.x - localCoords[i][0], 2) +
+                        Math.pow(point.y - localCoords[i][1], 2)
+                    );
+                    result += weights[i] * pgRBFKernel(dist, kernel);
+                }
+
+                return isFinite(result) ? result : pgIdwInterpolatePoint(point, trainCoords, trainValues);
+            } catch (e) {
+                return pgIdwInterpolatePoint(point, trainCoords, trainValues);
+            }
+        }
+
+        function pgComputeRBFMatrix(coords, kernel) {
+            const n = coords.length;
+            const phi = Array(n).fill(0).map(() => Array(n).fill(0));
+
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n; j++) {
+                    const dist = Math.sqrt(
+                        Math.pow(coords[i][0] - coords[j][0], 2) +
+                        Math.pow(coords[i][1] - coords[j][1], 2)
+                    );
+                    phi[i][j] = pgRBFKernel(dist, kernel);
+                }
+            }
+
+            // Add small regularization for stability
+            for (let i = 0; i < n; i++) {
+                phi[i][i] += 1e-8;
+            }
+
+            return phi;
+        }
+
+        function pgRBFKernel(r, kernel) {
+            switch (kernel) {
+                case 'thin_plate_spline':
+                    return r > 0 ? r * r * Math.log(r) : 0;
+                case 'multiquadric':
+                    return Math.sqrt(1 + r * r);
+                case 'inverse_multiquadric':
+                    return 1 / Math.sqrt(1 + r * r);
+                case 'gaussian':
+                    return Math.exp(-r * r);
+                case 'linear':
+                    return r;
+                case 'cubic':
+                    return r * r * r;
+                case 'quintic':
+                    return r * r * r * r * r;
+                default:
+                    return r > 0 ? r * r * Math.log(r) : 0;
+            }
+        }
+
+        // ========== LPI (Local Polynomial Interpolation) ==========
+        // Uses sklearn.neighbors.NearestNeighbors + WLS
+        function pgLpiInterpolatePoint(point, trainCoords, trainValues) {
+            const k = Math.min(10, trainCoords.length);
+
+            // Find k nearest neighbors
+            const distances = trainCoords.map(c =>
+                Math.sqrt(Math.pow(point.x - c[0], 2) + Math.pow(point.y - c[1], 2))
+            );
+
+            // Check for exact match
+            const minDistIdx = distances.indexOf(Math.min(...distances));
+            if (distances[minDistIdx] < 1e-10) {
+                return trainValues[minDistIdx];
+            }
+
+            const indices = distances
+                .map((d, i) => ({ d, i }))
+                .sort((a, b) => a.d - b.d)
+                .slice(0, k)
+                .map(x => x.i);
+
+            const neighborCoords = indices.map(i => trainCoords[i]);
+            const neighborValues = indices.map(i => trainValues[i]);
+            const neighborDists = indices.map(i => distances[i]);
+
+            // Need at least 6 points for quadratic polynomial
+            if (indices.length < 6) {
+                const weights = neighborDists.map(d => 1 / (d + 1e-10));
+                const sumW = weights.reduce((a, b) => a + b, 0);
+                return neighborValues.reduce((sum, v, i) => sum + v * weights[i], 0) / sumW;
+            }
+
+            // Build local polynomial design matrix (quadratic: 1, x, y, x², xy, y²)
+            const X = [];
+            for (let i = 0; i < indices.length; i++) {
+                const dx = neighborCoords[i][0] - point.x;
+                const dy = neighborCoords[i][1] - point.y;
+                X.push([1, dx, dy, dx * dx, dx * dy, dy * dy]);
+            }
+
+            // Tricube weight function
+            const maxDist = Math.max(...neighborDists);
+            const weights = neighborDists.map(d => {
+                if (maxDist <= 0) return 1;
+                const u = d / maxDist;
+                return Math.pow(Math.max(0, 1 - Math.pow(u, 3)), 3);
+            });
+
+            try {
+                const beta = pgWeightedLeastSquares(X, neighborValues, weights);
+                if (beta && isFinite(beta[0])) {
+                    return beta[0];
+                }
+            } catch (e) {
+                // Fall back to weighted average
+            }
+
+            // Fallback to distance weighted average
+            const w = neighborDists.map(d => 1 / (d + 1e-10));
+            const sumW = w.reduce((a, b) => a + b, 0);
+            return neighborValues.reduce((sum, v, i) => sum + v * w[i], 0) / sumW;
+        }
+
+        // ========== MARS (Multivariate Adaptive Regression Splines) ==========
+        // Simplified MARS implementation
+        function pgMarsInterpolatePoint(point, trainCoords, trainValues) {
+            const n = trainCoords.length;
+            if (n < 6) {
+                return pgIdwInterpolatePoint(point, trainCoords, trainValues);
+            }
+
+            const xCoords = trainCoords.map(c => c[0]);
+            const yCoords = trainCoords.map(c => c[1]);
+            const xMed = pgMedian(xCoords);
+            const yMed = pgMedian(yCoords);
+
+            // Create hinge functions: h(x-s) = max(0, x-s)
+            const features = [];
+            const labels = [];
+
+            for (let i = 0; i < n; i++) {
+                const x = trainCoords[i][0];
+                const y = trainCoords[i][1];
+                features.push([
+                    1,
+                    x,
+                    y,
+                    Math.max(0, x - xMed),
+                    Math.max(0, y - yMed)
+                ]);
+                labels.push(trainValues[i]);
+            }
+
+            // Fit linear model with hinge functions
+            let coeffs;
+            try {
+                coeffs = pgLeastSquares(features, labels);
+                if (!coeffs || !coeffs.every(c => isFinite(c))) {
+                    throw new Error('Invalid coefficients');
+                }
+            } catch (e) {
+                // Fallback to simpler model without hinge functions
+                return pgIdwInterpolatePoint(point, trainCoords, trainValues);
+            }
+
+            // Predict at point
+            const px = point.x;
+            const py = point.y;
+            const pointFeatures = [
+                1,
+                px,
+                py,
+                Math.max(0, px - xMed),
+                Math.max(0, py - yMed)
+            ];
+
+            let result = 0;
+            for (let i = 0; i < coeffs.length; i++) {
+                result += coeffs[i] * pointFeatures[i];
+            }
+
+            return isFinite(result) ? result : pgIdwInterpolatePoint(point, trainCoords, trainValues);
+        }
+
+        function pgMedian(arr) {
+            const sorted = [...arr].sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
+
+        // ========== IDW (Inverse Distance Weighting) ==========
+        function pgIdwInterpolatePoint(point, trainCoords, trainValues) {
+            const power = 2; // IDW_POWER = 2
+
+            let sumWeighted = 0;
+            let sumWeights = 0;
+
+            for (let i = 0; i < trainCoords.length; i++) {
+                const dist = Math.sqrt(
+                    Math.pow(point.x - trainCoords[i][0], 2) +
+                    Math.pow(point.y - trainCoords[i][1], 2)
+                );
+
+                // Check for exact match
+                if (dist < 1e-10) {
+                    return trainValues[i];
+                }
+
+                const weight = 1.0 / Math.pow(dist, power);
+                sumWeighted += weight * trainValues[i];
+                sumWeights += weight;
+            }
+
+            return sumWeighted / sumWeights;
+        }
+
+        // ========== Kriging (Ordinary Kriging) ==========
+        // Full implementation with empirical variogram and spherical model
+        function pgKrigingInterpolatePoint(point, trainCoords, trainValues) {
+            const n = trainCoords.length;
+            if (n < 4) {
+                return pgIdwInterpolatePoint(point, trainCoords, trainValues);
+            }
+
+            // Compute empirical semivariogram
+            const { nugget, sill, range } = pgFitVariogram(trainCoords, trainValues);
+
+            // Build kriging matrix A
+            // A = [γ(xi, xj)  1]
+            //     [    1      0]
+            const A = Array(n + 1).fill(0).map(() => Array(n + 1).fill(0));
+
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n; j++) {
+                    const dist = Math.sqrt(
+                        Math.pow(trainCoords[i][0] - trainCoords[j][0], 2) +
+                        Math.pow(trainCoords[i][1] - trainCoords[j][1], 2)
+                    );
+                    A[i][j] = pgSphericalModel(dist, nugget, sill, range);
+                }
+                A[i][i] += 1e-10; // Numerical stability
+            }
+
+            // Constraint: weights sum to 1
+            for (let i = 0; i < n; i++) {
+                A[i][n] = 1;
+                A[n][i] = 1;
+            }
+            A[n][n] = 0;
+
+            // Build RHS vector b
+            const b = Array(n + 1).fill(0);
+            for (let i = 0; i < n; i++) {
+                const dist = Math.sqrt(
+                    Math.pow(point.x - trainCoords[i][0], 2) +
+                    Math.pow(point.y - trainCoords[i][1], 2)
+                );
+                b[i] = pgSphericalModel(dist, nugget, sill, range);
+            }
+            b[n] = 1;
+
+            try {
+                // Solve A * x = b
+                const solution = pgSolveLinearSystem(A, b);
+                const weights = solution.slice(0, n);
+
+                // Compute prediction
+                let prediction = 0;
+                for (let i = 0; i < n; i++) {
+                    prediction += weights[i] * trainValues[i];
+                }
+
+                return prediction;
+            } catch (e) {
+                // Fall back to IDW
+                return pgIdwInterpolatePoint(point, trainCoords, trainValues);
+            }
+        }
+
+        function pgFitVariogram(coords, values) {
+            const n = coords.length;
+            const distances = [];
+            const semivariances = [];
+
+            // Compute empirical semivariogram
+            // γ(h) = 1/(2N) * Σ[Z(xi) - Z(xi+h)]²
+            for (let i = 0; i < n; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    const dist = Math.sqrt(
+                        Math.pow(coords[i][0] - coords[j][0], 2) +
+                        Math.pow(coords[i][1] - coords[j][1], 2)
+                    );
+                    const semivar = 0.5 * Math.pow(values[i] - values[j], 2);
+                    distances.push(dist);
+                    semivariances.push(semivar);
+                }
+            }
+
+            // Use simple estimates for nugget, sill, range
+            const nugget = Math.min(...semivariances) * 0.1;
+            const sill = Math.max(...semivariances);
+            const range = pgPercentile(distances, 75) * 0.5;
+
+            return { nugget: Math.max(0, nugget), sill: Math.max(1e-8, sill), range: Math.max(1, range) };
+        }
+
+        function pgSphericalModel(h, nugget, sill, range) {
+            if (h === 0) return 0;
+            if (h <= range) {
+                const hr = h / range;
+                return nugget + sill * (1.5 * hr - 0.5 * hr * hr * hr);
+            }
+            return nugget + sill;
+        }
+
+        function pgPercentile(arr, p) {
+            const sorted = [...arr].sort((a, b) => a - b);
+            const idx = (sorted.length - 1) * p / 100;
+            const lower = Math.floor(idx);
+            const upper = Math.ceil(idx);
+            if (lower === upper) return sorted[lower];
+            return sorted[lower] * (upper - idx) + sorted[upper] * (idx - lower);
+        }
+
+        // ========== Utility Functions ==========
+
+        // Solve linear system A * x = b using Gaussian elimination
+        function pgSolveLinearSystem(A, b) {
+            const n = A.length;
+            // Convert b to 2D array if it's 1D
+            const b2d = Array.isArray(b[0]) ? b : b.map(v => [v]);
+            const m = b2d[0].length;
+            const Aug = A.map((row, i) => [...row, ...b2d[i]]);
+
+            // Forward elimination with partial pivoting
+            for (let i = 0; i < n; i++) {
+                let maxRow = i;
+                for (let k = i + 1; k < n; k++) {
+                    if (Math.abs(Aug[k][i]) > Math.abs(Aug[maxRow][i])) {
+                        maxRow = k;
+                    }
+                }
+                [Aug[i], Aug[maxRow]] = [Aug[maxRow], Aug[i]];
+
+                // Check for singular or near-singular matrix
+                if (Math.abs(Aug[i][i]) < 1e-10) {
+                    // Add small regularization to avoid division by zero
+                    Aug[i][i] = Aug[i][i] >= 0 ? 1e-10 : -1e-10;
+                }
+
+                for (let k = i + 1; k < n; k++) {
+                    const factor = Aug[k][i] / Aug[i][i];
+                    for (let j = i; j < n + m; j++) {
+                        Aug[k][j] -= factor * Aug[i][j];
+                    }
+                }
+            }
+
+            // Back substitution
+            const x = Array(n).fill(0).map(() => Array(m).fill(0));
+            for (let col = 0; col < m; col++) {
+                for (let i = n - 1; i >= 0; i--) {
+                    let sum = 0;
+                    for (let j = i + 1; j < n; j++) {
+                        sum += Aug[i][j] * x[j][col];
+                    }
+                    x[i][col] = (Aug[i][n + col] - sum) / Aug[i][i];
+                }
+            }
+
+            // Return 1D array if input was 1D, otherwise return 2D
+            return m === 1 ? x.map(row => row[0]) : x;
+        }
+
+        // Least squares solver
+        function pgLeastSquares(A, b) {
+            const ATA = pgMatrixMultiply(pgTranspose(A), A);
+            const ATb = pgMatrixMultiply(pgTranspose(A), b.map(v => [v]));
+            const solution = pgSolveLinearSystem(ATA, ATb);
+            return solution.map(row => row[0]);
+        }
+
+        // Weighted least squares solver
+        function pgWeightedLeastSquares(A, b, weights) {
+            const sqrtW = weights.map(w => Math.sqrt(w));
+            const Aw = A.map((row, i) => row.map(v => v * sqrtW[i]));
+            const bw = b.map((v, i) => v * sqrtW[i]);
+            return pgLeastSquares(Aw, bw);
+        }
+
+        function pgTranspose(A) {
+            const m = A.length;
+            const n = A[0].length;
+            const result = Array(n).fill(0).map(() => Array(m).fill(0));
+            for (let i = 0; i < m; i++) {
+                for (let j = 0; j < n; j++) {
+                    result[j][i] = A[i][j];
+                }
+            }
+            return result;
+        }
+
+        function pgMatrixMultiply(A, B) {
+            const m = A.length;
+            const n = B.length;
+            const p = B[0].length;
+            const result = Array(m).fill(0).map(() => Array(p).fill(0));
+            for (let i = 0; i < m; i++) {
+                for (let j = 0; j < p; j++) {
+                    for (let k = 0; k < n; k++) {
+                        result[i][j] += A[i][k] * B[k][j];
+                    }
+                }
+            }
+            return result;
+        }
+
+        // Render method result
+        function pgRenderMethodResult(method, result) {
+            const container = document.getElementById('pgMethodResults');
+            const methodNames = {
+                linear: 'Linear',
+                cubic: 'Cubic',
+                chebyshev: 'Chebyshev',
+                bezier: 'Bezier',
+                bspline: 'B-spline',
+                rbf: 'RBF',
+                lpi: 'LPI',
+                mars: 'MARS',
+                idw: 'IDW',
+                kriging: 'Kriging'
+            };
+
+            const cardId = `pg-result-${method}`;
+
+            const card = document.createElement('div');
+            card.className = 'pg-method-result-card';
+            card.id = cardId;
+            card.innerHTML = `
+                <div class="pg-method-result-header">
+                    <span class="pg-method-result-title">${methodNames[method]}</span>
+                    <div class="pg-method-metrics">
+                        <span class="pg-metric-badge">
+                            <span>RMSE:</span>
+                            <span>${result.rmse.toFixed(3)}</span>
+                        </span>
+                        <span class="pg-metric-badge">
+                            <span>MAE:</span>
+                            <span>${result.mae.toFixed(3)}</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="pg-result-charts">
+                    <div>
+                        <div class="pg-result-chart-title">Prediction Surface</div>
+                        <div id="pg-prediction-${method}" class="pg-result-chart"></div>
+                    </div>
+                    <div>
+                        <div class="pg-result-chart-title">Error Distribution</div>
+                        <div id="pg-error-${method}" class="pg-result-chart"></div>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+
+            // Render prediction chart
+            setTimeout(() => {
+                pgRenderPredictionChart(method, result);
+                pgRenderErrorChart(method, result);
+            }, 50);
+        }
+
+        // Render prediction chart using CSS grid
+        function pgRenderPredictionChart(method, result) {
+            const chartDom = document.getElementById(`pg-prediction-${method}`);
+            if (!chartDom) return;
+
+            const gridRes = pgState.gridResolution;
+            const gridSize = pgState.gridSize;
+
+            // Filter out invalid values
+            const validValues = [];
+            for (let i = 0; i < result.values.length; i++) {
+                const val = result.values[i];
+                if (isFinite(val)) {
+                    validValues.push(val);
+                }
+            }
+
+            // If no valid data, show error
+            if (validValues.length === 0) {
+                chartDom.innerHTML = '<div class="pg-no-data">No valid data</div>';
+                return;
+            }
+
+            const zMin = Math.min(...validValues);
+            const zMax = Math.max(...validValues);
+
+            // Color scale function
+            const getColor = (value) => {
+                const colors = ['#313695', '#4575b4', '#74add1', '#abd9e9', '#e0f3f8',
+                                '#ffffcc', '#fee090', '#fdae61', '#f46d43', '#d73027', '#a50026'];
+                const t = (value - zMin) / (zMax - zMin);
+                const idx = Math.min(Math.floor(t * (colors.length - 1)), colors.length - 1);
+                return colors[idx];
+            };
+
+            // Create CSS grid heatmap
+            let html = `
+                <div class="pg-heatmap-container">
+                    <div class="pg-heatmap-grid" style="grid-template-columns: repeat(${gridRes}, 1fr);">
+            `;
+
+            // Create cells row by row (from top to bottom)
+            for (let row = gridRes - 1; row >= 0; row--) {
+                for (let col = 0; col < gridRes; col++) {
+                    const idx = row * gridRes + col;
+                    const value = result.values[idx];
+                    if (isFinite(value)) {
+                        const color = getColor(value);
+                        html += `
+                            <div class="pg-heatmap-cell" style="background-color: ${color};"
+                                 data-x="${col}" data-y="${row}" data-value="${value.toFixed(3)}">
+                            </div>
+                        `;
+                    } else {
+                        html += `<div class="pg-heatmap-cell pg-cell-empty"></div>`;
+                    }
+                }
+            }
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            chartDom.innerHTML = html;
+
+            // Add interactive tooltip
+            pgInitHeatmapInteraction(chartDom);
+        }
+
+        // Shared heatmap interaction handler (lightweight)
+        let pgTooltipEl = null;
+
+        function pgInitHeatmapInteraction(container) {
+            // Create shared tooltip element if not exists
+            if (!pgTooltipEl) {
+                pgTooltipEl = document.createElement('div');
+                pgTooltipEl.className = 'pg-heatmap-tooltip';
+                document.body.appendChild(pgTooltipEl);
+            }
+
+            const grid = container.querySelector('.pg-heatmap-grid');
+            if (!grid) return;
+
+            // Use event delegation for better performance
+            grid.addEventListener('mouseenter', (e) => {
+                if (e.target.classList.contains('pg-heatmap-cell') && !e.target.classList.contains('pg-cell-empty')) {
+                    const x = e.target.dataset.x;
+                    const y = e.target.dataset.y;
+                    const value = e.target.dataset.value;
+                    if (value !== undefined) {
+                        pgTooltipEl.innerHTML = `<div class="coord">(${x}, ${y})</div><div class="value">${value}</div>`;
+                        pgTooltipEl.classList.add('visible');
+                    }
+                }
+            }, true);
+
+            grid.addEventListener('mousemove', (e) => {
+                if (pgTooltipEl.classList.contains('visible')) {
+                    const x = e.clientX + 15;
+                    const y = e.clientY + 15;
+                    pgTooltipEl.style.left = x + 'px';
+                    pgTooltipEl.style.top = y + 'px';
+                }
+            }, true);
+
+            grid.addEventListener('mouseleave', (e) => {
+                if (e.target.classList.contains('pg-heatmap-cell')) {
+                    pgTooltipEl.classList.remove('visible');
+                }
+            }, true);
+        }
+        // Render error chart
+        function pgRenderErrorChart(method, result) {
+            const chartDom = document.getElementById(`pg-error-${method}`);
+            if (!chartDom) return;
+
+            const chart = echarts.init(chartDom);
+
+            const option = {
+                grid: {
+                    top: '15%',
+                    bottom: '10%',
+                    left: '15%',
+                    right: '10%'
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: result.errors.map((_, i) => i),
+                    show: false
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'Absolute Error',
+                    nameLocation: 'center',
+                    nameGap: 35,
+                    nameTextStyle: { fontSize: 10 },
+                    axisLabel: { fontSize: 10 }
+                },
+                series: [{
+                    type: 'bar',
+                    data: result.errors,
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#d97706' },
+                            { offset: 1, color: '#fbbf24' }
+                        ])
+                    }
+                }]
+            };
+
+            chart.setOption(option);
+
+            if (!pgState.charts[method]) {
+                pgState.charts[method] = {};
+            }
+            pgState.charts[method].error = chart;
+        }
+
+        // Render boxplot comparison chart
+        function pgRenderBoxplotChart(methods) {
+            const chartDom = document.getElementById('boxplotChart');
+            if (!chartDom) return;
+
+            if (pgState.charts.boxplot) {
+                pgState.charts.boxplot.dispose();
+            }
+
+            pgState.charts.boxplot = echarts.init(chartDom);
+
+            // Prepare data for boxplot - use squared errors (SE) for RMSE context
+            const boxData = methods.map(method => {
+                const errors = pgState.results[method].errors;
+                // Convert absolute errors to squared errors
+                const squaredErrors = errors.map(e => e * e);
+                squaredErrors.sort((a, b) => a - b);
+                return squaredErrors;
+            });
+
+            const methodNames = {
+                linear: 'Linear',
+                cubic: 'Cubic',
+                chebyshev: 'Chebyshev',
+                bezier: 'Bezier',
+                bspline: 'B-spline',
+                rbf: 'RBF',
+                lpi: 'LPI',
+                mars: 'MARS',
+                idw: 'IDW',
+                kriging: 'Kriging'
+            };
+
+            // Calculate RMSE for each method
+            const rmseValues = methods.map(method => {
+                const rmse = pgState.results[method].rmse;
+                return rmse.toFixed(3);
+            });
+
+            // Create labels with method name and RMSE
+            const xAxisLabels = methods.map((m, i) => {
+                return `${methodNames[m]}\n(RMSE: ${rmseValues[i]})`;
+            });
+
+            const option = {
+                title: {
+                    text: 'RMSE Distribution Comparison',
+                    left: 'center',
+                    textStyle: { fontSize: 14 }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    axisPointer: { type: 'shadow' },
+                    formatter: params => {
+                        const data = params.data;
+                        return `Min: ${data[0].toFixed(3)}<br/>Q1: ${data[1].toFixed(3)}<br/>Median: ${data[2].toFixed(3)}<br/>Q3: ${data[3].toFixed(3)}<br/>Max: ${data[4].toFixed(3)}`;
+                    }
+                },
+                grid: {
+                    left: '12%',
+                    right: '8%',
+                    bottom: '20%',
+                    top: '15%'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: xAxisLabels,
+                    axisLabel: {
+                        fontSize: 10,
+                        rotate: 45,
+                        interval: 0
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'RMSE',
+                    nameLocation: 'center',
+                    nameGap: 40,
+                    nameTextStyle: { fontSize: 11 },
+                    axisLabel: {
+                        formatter: value => value.toFixed(3)
+                    }
+                },
+                series: [{
+                    type: 'boxplot',
+                    data: boxData.map(errors => {
+                        const sorted = [...errors].sort((a, b) => a - b);
+                        const q1 = sorted[Math.floor(sorted.length * 0.25)];
+                        const q2 = sorted[Math.floor(sorted.length * 0.5)];
+                        const q3 = sorted[Math.floor(sorted.length * 0.75)];
+                        const min = sorted[0];
+                        const max = sorted[sorted.length - 1];
+                        return [min, q1, q2, q3, max];
+                    }),
+                    itemStyle: {
+                        color: '#d97706',
+                        borderColor: '#92400e'
+                    },
+                    emphasis: {
+                        itemStyle: { color: '#f59e0b' }
+                    }
+                }]
+            };
+
+            pgState.charts.boxplot.setOption(option);
+        }
+    </script>
+</body>
+</html>
