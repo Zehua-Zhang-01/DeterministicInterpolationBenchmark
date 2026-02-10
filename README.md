@@ -1,18 +1,29 @@
-# DeterministicInterpolationBenchmark
-Benchmarking for deterministic spatial interpolation methods
+# DeterministicInterpolationBench
 
-## Methods Implemented
+**Revisiting deterministic spatial interpolation methods: A review and benchmarking for surface reconstruction**
 
-### Deterministic / Analytical Methods
+**Authors:**
+Zehua Zhang $^a$ $^1$ $^*$, Xuankai Ma $^b$ $^1$, Wenbo Lv $^c$, Wenbin Zhang $^d$, Frank Osei $^e$, Alfred Stein $^e$
 
-- Linear interpolation  
-- Cubic interpolation  
-- Chebyshev polynomial interpolation (implemented by authors) 
-- Bézier surface interpolation (implemented by authors) 
-- B-spline interpolation  
-- Radial Basis Function (RBF)  
-- Local Polynomial Interpolation (LPI) (implemented by authors)  
-- Multivariate Adaptive Regression Splines (MARS)  
+$^a$ School of Design and the Built Environment, Curtin University, Bentley, Australia
+$^b$ Urumqi Urban Institute of Geotechnical Investigation Surveying and Mapping, Urumqi, China
+$^c$ Urban Governance and Design Thrust, Society Hub, The Hong Kong University of Science and Technology(Guangzhou), Guangzhou, China
+$^d$ WorldPop, School of Geography and Environmental Science, University of Southampton, Southampton, United Kingdom
+$^e$ Faculty of Geo-Information Science and Earth Observation (ITC), University of Twente, Enschede, The Netherlands
+
+$^*$ Corresponding author: Zehua Zhang (zehua.zhang@curtin.edu.au)
+$^1$ These authors contributed equally to this work.
+
+This repository contains the source code and experimental framework for the paper *"Revisiting deterministic spatial interpolation methods: A review and benchmarking for surface reconstruction"*. It evaluates 10 interpolation algorithms using both Monte Carlo simulations (varying spatial autocorrelation) and real-world geospatial datasets.
+
+## Methods
+
+- **Geostatistical**: Kriging (Ordinary)
+- **Deterministic**: IDW
+- **Spline-based**: B-spline, RBF
+- **Polynomial**: LPI, MARS
+- **Grid-based**: Bilinear, Bicubic
+- **Spectral**: Chebyshev, Bezier
 
 ### Baseline Methods
 
@@ -40,30 +51,98 @@ Evaluation metrics include:
 - Mask-based spatial sampling strategy  
 - Projection-aware processing (EPSG:7850)
 
+## Installation
+
+Requires Python 3.12 (recommended).
+
+```bash
+git clone https://github.com/Zehua-Zhang-01/DeterministicInterpolationBenchmark
+cd experiments4ENIM
+pip install -e .
+```
+
+## Usage Modes
+
+This project offers two modes of operation to suit different needs:
+
+### 1. Easy Mode (Automated)
+Located in `easy_mode/`, the `run.sh` script acts as an intelligent agent to simplify reproduction. It automatically detects your environment, manages dependencies, and guides you through the process.
+
+**How to run:**
+```bash
+cd easy_mode
+./run.sh
+```
+
+**Features:**
+- **Auto-Detection**: Finds compatible Python environments.
+- **Interactive Menu**: Guided execution for simulations and real data analysis.
+- **Command Line Arguments**:
+  ```bash
+  # Quick test to verify installation
+  ./run.sh quick
+  
+  # Run full simulation benchmark
+  ./run.sh full
+  
+  # Run real data case study
+  ./run.sh real-data ../real_data/Perth.geojson NO2_2024
+  ```
+
+### 2. Step-by-Step Mode (Manual)
+Located in `step_by_step_mode/`, this directory contains individual scripts for users who want granular control over each step of the experiment.
+
+- **`simulation test.py`**: Runs the benchmark on simulated Monte Carlo datasets.
+- **`real case test.py`**: Performs cross-validation on real-world datasets (e.g., Perth NO2).
+- **`data_generation.R`**: (Optional) R script for generating specific spatial datasets.
+
+**Example Usage:**
+```bash
+cd step_by_step_mode
+python "simulation test.py"
+python "real case test.py"
+```
+
 ## Project Structure
 
-```text
-spatialinterpbench/
-│
-├── src/
-│   └── core/
-│       ├── deterministic.py
-│       ├── idw.py
-│       └── kriging.py
-│
-├── Monte_Carlo_from_R/
-│   ├── rho0.0/
-│   ├── rho0.1/
-│   └── ...
-│
-├── real_data/
-│   ├── Perth.geojson
-│   └── results/
-│
-├── scripts/
-│   ├── simulation_test.py
-│   └── real_case_test.py
-│
-└── README.md
+```plaintext
+experiments4ENIM/
+├── easy_mode/                  # Automated runner (run.sh)
+├── step_by_step_mode/          # Individual scripts for manual execution
+│   ├── data_generation.R       # R script for Monte Carlo data generation
+│   ├── real case test.py       # Benchmark script for real-world datasets
+│   └── simulation test.py      # Benchmark script for simulated datasets
+├── real_data/                  # Real-world datasets (e.g., Perth.geojson)
+├── simulation_results/         # Output for simulation benchmarks
+├── real_case_results/          # Output for real-world case studies
+├── monte_carlo_data/           # Generated Monte Carlo datasets
+├── fig/                        # Generated figures
+├── report/                     # Generated reports
+├── src/spatialinterpbench/     # Main package source code
+│   ├── analysis/               # Statistical analysis
+│   ├── benchmarking/           # Batch execution engines
+│   ├── config/                 # Central configuration
+│   ├── data/                   # Data generation & I/O
+│   ├── experiments/            # Experiment workflows
+│   ├── interpolation/          # Core implementations of methods
+│   ├── metrics/                # Error metrics (RMSE, Time, etc.)
+│   ├── visualization/          # Plotting tools
+│   └── utils.py                # Helpers
+├── pyproject.toml              # Project metadata and dependencies
+└── README.md                   # Project documentation
+```
 
+## Citation
 
+```bibtex
+@article{Zhang2026Revisiting,
+  title={Revisiting deterministic spatial interpolation methods: A review and benchmarking for surface reconstruction},
+  author={Zhang, Zehua and Ma, Xuankai and Lv, Wenbo and Zhang, Wenbin and Osei, Frank and Stein, Alfred},
+  journal={To be submitted},
+  year={2026}
+}
+```
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
