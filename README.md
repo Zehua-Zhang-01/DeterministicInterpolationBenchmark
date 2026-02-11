@@ -18,12 +18,13 @@ This repository contains the source code and experimental framework for the pape
 
 ## Methods
 
-- **Geostatistical**: Kriging (Ordinary)
-- **Deterministic**: IDW
-- **Spline-based**: B-spline, RBF
-- **Polynomial**: LPI, MARS
+- **Traditional**: Kriging (Ordinary), IDW
+- **Global modelling**: RBF
+- **Local or adaptive fitting**: LPI, MARS
+- **Grid-based**: Linear, Cubic (tested with LinearNDInterpolator and CloughTocher2DInterpolator for irregular sampling)
 - **Grid-based**: Bilinear, Bicubic
-- **Spectral**: Chebyshev, Bezier
+- **Curved surface**: Chebyshev, Bezier, B-spline
+
 
 ### Baseline Methods
 
