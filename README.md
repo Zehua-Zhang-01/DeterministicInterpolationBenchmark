@@ -22,7 +22,6 @@ This repository contains the source code and experimental framework for the pape
 - **Global modelling**: RBF
 - **Local or adaptive fitting**: LPI, MARS
 - **Grid-based**: Linear, Cubic (tested with LinearNDInterpolator and CloughTocher2DInterpolator for irregular sampling)
-- **Grid-based**: Bilinear, Bicubic
 - **Curved surface**: Chebyshev, Bezier, B-spline
 
 
