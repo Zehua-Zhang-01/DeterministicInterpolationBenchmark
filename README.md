@@ -1,148 +1,111 @@
-# DeterministicInterpolationBench
+# Spatial interpolation across four real-world raster scenarios
 
-**Revisiting deterministic spatial interpolation methods: A review and benchmarking for surface reconstruction**
+This project compares ten spatial prediction methods using repeated random holdout sampling. It reports prediction error, computation time, and the sensitivity of predictions to the sampling design.
 
-**Authors:**
-Zehua Zhang $^a$ $^1$ $^*$, Xuankai Ma $^b$ $^1$, Wenbo Lv $^c$, Wenbin Zhang $^d$, Frank Osei $^e$, Alfred Stein $^e$
+**To redraw figures from existing results**, configure the paths in Step 2 and go directly to Step 4. Running the benchmark again can overwrite files in the results directory.
 
-$^a$ School of Design and the Built Environment, Curtin University, Bentley, Australia
-$^b$ Urumqi Urban Institute of Geotechnical Investigation Surveying and Mapping, Urumqi, China
-$^c$ Urban Governance and Design Thrust, Society Hub, The Hong Kong University of Science and Technology(Guangzhou), Guangzhou, China
-$^d$ WorldPop, School of Geography and Environmental Science, University of Southampton, Southampton, United Kingdom
-$^e$ Faculty of Geo-Information Science and Earth Observation (ITC), University of Twente, Enschede, The Netherlands
+## 1. Prepare the inputs
 
-$^*$ Corresponding author: Zehua Zhang (zehua.zhang@curtin.edu.au)
-$^1$ These authors contributed equally to this work.
+Place the four single-band GeoTIFFs in the project root. The commands below assume that the scripts are in the same directory and retain their supplied filenames. The scripts read local rasters and do not download or preprocess the source products.
 
-This repository contains the source code and experimental framework for the paper *"Revisiting deterministic spatial interpolation methods: A review and benchmarking for surface reconstruction"*. It evaluates 10 interpolation algorithms using both Monte Carlo simulations (varying spatial autocorrelation) and real-world geospatial datasets.
+| Scenario | Required filename | Variable and location | Spatial feature |
+| --- | --- | --- | --- |
+| 1 | `Case1_Global_Smooth_Trend.tif` | ERA5-Land 2 m air temperature, central Australia | Global smooth trend |
+| 2 | `Case2_Local_Peaks.tif` | MERIT DEM elevation, Uluru, Australia | Local peaks |
+| 3 | `Case3_Abrupt_Boundary.tif` | Sentinel-2 near-infrared reflectance, Lake Nasser, Egypt | Abrupt boundary |
+| 4 | `Case4_High_Frequency_Variation.tif` | Sentinel-2 red reflectance, White Sands, USA | High-frequency variation |
 
-## Methods
+Use north-up rasters without rotation or shear. The four corners and center must be distinct, valid pixels. The benchmark scans every top-level `.tif` and `.tiff` by default, so keep unrelated rasters elsewhere.
 
-- **Traditional**: Kriging (Ordinary), IDW
-- **Global modelling**: RBF
-- **Local or adaptive fitting**: LPI, MARS
-- **Grid-based**: Linear, Cubic (tested with LinearNDInterpolator and CloughTocher2DInterpolator for irregular sampling)
-- **Curved surface**: Chebyshev, Bezier, B-spline
+Check the temperature units before plotting. The overview labels Scenario 1 in °C and displays the stored values directly. If the input is in kelvin, convert it to °C or change the plot label to K.
 
+## 2. Set up Python and paths
 
-### Baseline Methods
-
-- Inverse Distance Weighting (IDW)  
-- Ordinary Kriging (implemented via PyKrige)
-
-### Monte Carlo Simulation
-
-- Synthetic spatial fields generated from a spatial autoregressive process  
-- Regular 10 × 10 grid with queen contiguity  
-- Spatial dependence parameter ρ ∈ [0.0, 0.9]  
-- 1,000 Monte Carlo repetitions per ρ value  
-- Fixed train–test split (default: 70% training)  
-
-Evaluation metrics include:
-
-- Root Mean Squared Error (RMSE) 
-- Computational time  
-- Stability across random seeds  
-
-### Real-World Case Study
-
-- Environmental variables (e.g. NO₂)  
-- Administrative spatial units (SA2 level)  
-- Mask-based spatial sampling strategy  
-- Projection-aware processing (EPSG:7850)
-
-## Installation
-
-Requires Python 3.12 (recommended).
+Use Python 3.10 or later. In the active environment, install the dependencies for all ten methods.
 
 ```bash
-git clone https://github.com/Zehua-Zhang-01/DeterministicInterpolationBenchmark
-cd experiments4ENIM
-pip install -e .
+python -m pip install numpy scipy pandas matplotlib rasterio scikit-learn statsmodels mars-earth==1.0.4
 ```
 
-## Usage Modes
+Local polynomial interpolation (LPI) requires scikit-learn and statsmodels. Multivariate adaptive regression splines (MARS) uses `Earth` from the `pymars` module provided by `mars-earth`.
 
-This project offers two modes of operation to suit different needs:
+Run all commands from the project root. Before plotting, edit the following settings near the top of the two indicated scripts.
 
-### 1. Easy Mode (Automated)
-Located in `easy_mode/`, the `run.sh` script acts as an intelligent agent to simplify reproduction. It automatically detects your environment, manages dependencies, and guides you through the process.
+**In `Plot_Real_World_Cases_V4(2).py`**, set the input directory.
 
-**How to run:**
+```python
+folder = Path.cwd()
+```
+
+**In `Plot_Computation_Cost_and_NRMSE_Heatmaps(3).py`**, set the input and results directories.
+
+```python
+ROOT = Path.cwd()
+RESULTS = ROOT / "Interpolation_Revision_Results"
+OUTPUT = ROOT / "Figures"
+N_RUNS = 100
+```
+
+The benchmark writes to `Interpolation_Revision_Results`. The heatmap script originally points to `Interpolation_Final_Results`, which the spatial plotting script also prefers when both directories exist. Use the same results directory in both plotting scripts. If using an archived run, adjust `RESULTS`, `N_RUNS`, and the spatial command below to match that run.
+
+## 3. Run the benchmark
+
 ```bash
-cd easy_mode
-./run.sh
+python "Spatial_Interpolation_Revision_V2(8).py" --root . --repeats 100 --strict
 ```
 
-**Features:**
-- **Auto-Detection**: Finds compatible Python environments.
-- **Interactive Menu**: Guided execution for simulations and real data analysis.
-- **Command Line Arguments**:
-  ```bash
-  # Quick test to verify installation
-  ./run.sh quick
-  
-  # Run full simulation benchmark
-  ./run.sh full
-  
-  # Run real data case study
-  ./run.sh real-data ../real_data/Perth.geojson NO2_2024
-  ```
+The ten methods are Linear, Cubic, Chebyshev, Bézier, B-spline, radial basis function (RBF), LPI, MARS, inverse distance weighting (IDW), and Kriging. Output filenames use `Bezier` without the accent.
 
-### 2. Step-by-Step Mode (Manual)
-Located in `step_by_step_mode/`, this directory contains individual scripts for users who want granular control over each step of the experiment.
+- Each repeat samples 5% of valid pixels, rounded to the nearest integer. The four corners and center count toward this total. The remaining training pixels are drawn without replacement.
+- All methods use the same training and test pixels within each repeat. The first seed is 42 and increases by one per repeat. Each scenario restarts the sequence.
+- For a fully valid 111 × 111 raster, each repeat uses 616 training pixels and 11,705 test pixels.
+- Distances use scaled pixel-center coordinates in the input coordinate system. Geographic coordinates retain angular distances.
+- The script loads matching settings from `spatialinterpbench.config` if available. Check `experiment_config.json` for the effective parameters, package versions, input paths, and seed.
 
-- **`simulation test.py`**: Runs the benchmark on simulated Monte Carlo datasets.
-- **`real case test.py`**: Performs cross-validation on real-world datasets (e.g., Perth NO2).
-- **`data_generation.R`**: (Optional) R script for generating specific spatial datasets.
+**Check the run before plotting.** With four scenarios, ten methods, and 100 repeats, expect 4,000 data rows in `all_scenarios_metrics.csv`. Confirm that each method has 100 completed runs in each scenario's `summary.csv`. A row can exist even when a method was unavailable.
 
-**Example Usage:**
+The `--strict` flag stops execution on missing dependencies or a failed MARS preflight. Numerical fallbacks can still occur. Check `status`, `backup_pixels`, and `backup_events.csv` for adjusted B-spline smoothing, training-mean substitutions, and warnings. The main averages include completed runs that used fallbacks. The summary also reports `primary_only_mean_rmse`.
+
+## 4. Generate or redraw the figures
+
+Run only the commands for the figures you need. None of these three scripts refits the models.
+
 ```bash
-cd step_by_step_mode
-python "simulation test.py"
-python "real case test.py"
+python "Plot_Real_World_Cases_V4(2).py"
+python "Plot_Computation_Cost_and_NRMSE_Heatmaps(3).py"
+python "Plot_Spatial_RMSE_Interval_Width_Updated(3).py" --results-dir "./Interpolation_Revision_Results" --output-dir "./Figures"
 ```
 
-## Project Structure
+| Figure | Required inputs | Output stem in `Figures/` |
+| --- | --- | --- |
+| Four input surfaces | Original GeoTIFFs | `Real_world_cases` |
+| Computation time | Original GeoTIFFs and per-scenario `run_metrics.csv` | `Computation_Cost_Heatmap` |
+| Normalized error | Same inputs as the time heatmap | `Normalized_RMSE_Heatmap` |
+| Pixel-level error | Each method's `*_rmse.tif` in all four scenario folders | `Spatial_holdout_RMSE_by_scenarios_by_methods` |
+| Empirical interval width | Each method's `*_width.tif` in all four scenario folders | `95_empirical_prediction_interval_width` |
 
-```plaintext
-experiments4ENIM/
-├── easy_mode/                  # Automated runner (run.sh)
-├── step_by_step_mode/          # Individual scripts for manual execution
-│   ├── data_generation.R       # R script for Monte Carlo data generation
-│   ├── real case test.py       # Benchmark script for real-world datasets
-│   └── simulation test.py      # Benchmark script for simulated datasets
-├── real_data/                  # Real-world datasets (e.g., Perth.geojson)
-├── simulation_results/         # Output for simulation benchmarks
-├── real_case_results/          # Output for real-world case studies
-├── monte_carlo_data/           # Generated Monte Carlo datasets
-├── fig/                        # Generated figures
-├── report/                     # Generated reports
-├── src/spatialinterpbench/     # Main package source code
-│   ├── analysis/               # Statistical analysis
-│   ├── benchmarking/           # Batch execution engines
-│   ├── config/                 # Central configuration
-│   ├── data/                   # Data generation & I/O
-│   ├── experiments/            # Experiment workflows
-│   ├── interpolation/          # Core implementations of methods
-│   ├── metrics/                # Error metrics (RMSE, Time, etc.)
-│   ├── visualization/          # Plotting tools
-│   └── utils.py                # Helpers
-├── pyproject.toml              # Project metadata and dependencies
-└── README.md                   # Project documentation
-```
+The heatmap script also saves `Heatmap_Summary_Statistics.csv` and three matrices for mean seconds, log-transformed mean seconds, and normalized RMSE. The spatial figures use one color scale per scenario. Compare colors across methods within a row and read the color bar for each row separately.
 
-## Citation
+## 5. Interpret the results
 
-```bibtex
-@article{Zhang2026Revisiting,
-  title={Revisiting deterministic spatial interpolation methods: A review and benchmarking for surface reconstruction},
-  author={Zhang, Zehua and Ma, Xuankai and Lv, Wenbo and Zhang, Wenbin and Osei, Frank and Stein, Alfred},
-  journal={To be submitted},
-  year={2026}
-}
-```
+| Measure | Calculation and interpretation |
+| --- | --- |
+| Holdout RMSE | For each repeat, take the square root of the mean squared prediction error over the test pixels. The result has the same units as the input variable. |
+| Mean normalized RMSE | Divide each repeat's RMSE by the population standard deviation of **all valid original pixels** in that scenario, then average across repeats. The denominator is fixed across methods and repeats. |
+| Computation time | The heatmap shows the base-10 logarithm of the arithmetic mean of elapsed seconds per prediction run. Timing includes any fallback work and excludes figure generation. |
+| Spatial holdout RMSE | At each pixel, calculate RMSE using only repeats in which that pixel had a valid holdout prediction. The five fixed training pixels have no holdout error estimate. |
+| 95% empirical interval width | At each pixel with at least two holdout predictions, subtract the 2.5th percentile from the 97.5th percentile of those predictions. |
 
-## License
+The interval summarizes how predictions vary as the training sample changes on a fixed raster. A narrow interval can occur alongside large errors. Read width together with spatial RMSE. The percentile range alone does not establish 95% predictive coverage.
 
-MIT License. See [LICENSE](LICENSE).
+## Results to retain
+
+Keep the original rasters and the complete `Interpolation_Revision_Results/` directory together. The root contains `experiment_config.json` and `all_scenarios_metrics.csv`. Each scenario subdirectory contains the following files.
+
+| Files | Purpose |
+| --- | --- |
+| `run_metrics.csv`, `summary.csv`, `backup_events.csv` | Per-repeat metrics, method summaries, and diagnostic records |
+| `sampling_indices.npz` | Training indices by repeat, fixed anchors, and valid pixel indices |
+| `*_holdout_predictions.npz` | Predictions indexed by repeat and flattened pixel position, with missing values where no holdout prediction exists |
+| `*_rmse.tif`, `*_lower.tif`, `*_upper.tif`, `*_width.tif` | Pixel-level error, empirical percentile bounds, and interval width |
+| `*_count.tif`, `*_contains_truth.tif` | Number of valid holdout predictions and an indicator of whether the interval contains the original pixel value |
