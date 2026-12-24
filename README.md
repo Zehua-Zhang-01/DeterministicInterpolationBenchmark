@@ -6,15 +6,19 @@
 Zehua Zhang $^a$ , Xuankai Ma $^b$ $^*$, Wenbo Lv $^c$, Wenbin Zhang $^d$, Frank Osei $^e$, Alfred Stein $^e$
 
 $^a$ City Futures Research Centre, University of New South Wales (UNSW), Sydney, Australia 
+
 $^b$ Urumqi Urban Institute of Geotechnical Investigation Surveying and Mapping, Urumqi, China
+
 $^c$ Urban Governance and Design Thrust, Society Hub, The Hong Kong University of Science and Technology(Guangzhou), Guangzhou, China
+
 $^d$ WorldPop, School of Geography and Environmental Science, University of Southampton, Southampton, United Kingdom
+
 $^e$ Faculty of Geo-Information Science and Earth Observation (ITC), University of Twente, Enschede, The Netherlands
 
 
-$^*$ Corresponding author: Xuankai Ma (maxuankai20@mails.ucas.ac.cn), 0000-0003-4248-8457 
+$^*$ Corresponding author: Xuankai Ma (maxuankai20@mails.ucas.ac.cn), ORCiD: 0000-0003-4248-8457 
 
-Contact of the first author: zehua.zhang2@unsw.edu.au, 0000-0003-3462-4025
+ Contact of the first author: zehua.zhang2@unsw.edu.au, ORCiD: 0000-0003-3462-4025
 
 This repository contains the source code and experimental framework for the paper *"Revisiting deterministic spatial interpolation methods: A review and benchmarking for surface reconstruction"*. It evaluates 10 interpolation algorithms using both Monte Carlo simulations (varying spatial autocorrelation) and real-world geospatial datasets.
 
