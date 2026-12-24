@@ -18,7 +18,7 @@ $^e$ Faculty of Geo-Information Science and Earth Observation (ITC), University 
 
 $^*$ Corresponding author: Xuankai Ma (maxuankai20@mails.ucas.ac.cn), ORCiD: 0000-0003-4248-8457 
 
- Contact of the first author: zehua.zhang2@unsw.edu.au, ORCiD: 0000-0003-3462-4025
+ Contact of the first author: Zehua Zhang (zehua.zhang2@unsw.edu.au), ORCiD: 0000-0003-3462-4025
 
 This repository contains the source code and experimental framework for the paper *"Revisiting deterministic spatial interpolation methods: A review and benchmarking for surface reconstruction"*. It evaluates 10 interpolation algorithms using both Monte Carlo simulations (varying spatial autocorrelation) and real-world geospatial datasets.
 
